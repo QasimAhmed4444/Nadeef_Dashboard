@@ -106,8 +106,8 @@ p { margin: 0; }
 .plist button { display: flex; gap: 12px; align-items: center; text-align: left; width: 100%; padding: 10px 12px; border: 2px solid var(--line-2); background: #fff; border-radius: 10px; color: var(--ink); }
 .plist button.on { border-color: var(--ink); background: var(--bg); }
 
-.auth3 { min-height: 100vh; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; padding: clamp(16px, 4vh, 48px) clamp(16px, 2vw, 32px); background: #F7F9FA; }
-.showcase { flex: 1 1 640px; display: flex; border-radius: 28px; overflow: hidden; height: min(820px, calc(100vh - 2 * clamp(16px, 4vh, 48px))); box-shadow: 0 20px 50px rgba(16,32,27,.12); background: #FFD166; }
+.auth3 { min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; background: #F7F9FA; }
+.showcase { flex: 1 1 640px; display: flex; overflow: hidden; height: 100vh; background: #FFD166; }
 .yellow { flex: 0 0 clamp(220px, 28%, 320px); overflow: hidden; background: #FFD166; color: #14213D; padding: clamp(20px, 2.5vw, 28px); display: flex; flex-direction: column; gap: clamp(16px, 3vh, 28px); }
 .client-logo { width: min(100%, 190px, 20vh); aspect-ratio: 1; object-fit: contain; border-radius: 22px; align-self: center; }
 .client-logo.fallback { background: #14213D; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 22px; font-weight: 700; }
@@ -118,7 +118,7 @@ p { margin: 0; }
 .feat li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #FFF3D1; border-radius: 12px; padding: clamp(8px, 1.4vh, 12px) 18px; font-size: clamp(17px, min(1.6vw, 3vh), 24px); color: #14213D; }
 .photo { flex: 1 1 auto; min-width: 0; position: relative; background: #2A2F33; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 65% center; display: block; }
-.login-col { flex: 0 1 460px; min-width: 320px; max-width: 560px; margin-inline: auto; display: flex; flex-direction: column; gap: 28px; }
+.login-col { flex: 0 1 560px; min-width: 340px; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 32px clamp(24px, 3vw, 56px); background: #F7F9FA; }
 .brand.big { font-size: 34px; gap: 14px; padding: 0 4px; }
 .brand.big svg { width: 40px; height: 40px; }
 .login-card { display: flex; flex-direction: column; gap: 20px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 2.5vw, 32px); box-shadow: 0 10px 30px rgba(16,32,27,.06); }
@@ -133,9 +133,9 @@ p { margin: 0; }
 .demo div { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
 .demo strong { font-weight: 600; color: #14213D; }
 .demo span { color: var(--ink-2); }
-@media (max-width: 1100px) { .login-col { order: -1; flex-basis: 100%; } .showcase { height: auto; min-height: 640px; } }
+@media (max-width: 1100px) { .login-col { order: -1; flex-basis: 100%; } .login-col > * { width: 100%; max-width: 560px; margin-inline: auto; } .showcase { height: auto; min-height: 640px; } }
 @media (max-width: 700px) {
-  .showcase { flex-direction: column; height: auto; border-radius: 20px; }
+  .showcase { flex-direction: column; height: auto; }
   .yellow { flex: none; }
   .client-logo { width: 120px; }
   .feat { flex-direction: row; flex-wrap: wrap; margin-top: 0; }
