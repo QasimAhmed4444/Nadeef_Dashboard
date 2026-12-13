@@ -8,13 +8,15 @@ This is a **clickable frontend** that runs on dummy data, with no backend yet.
 You need Node.js 18 or newer.
 
 ```bash
-git clone https://github.com/QasimAhmed4444/nadeef-dashboard.git
-cd nadeef-dashboard
+git clone https://github.com/QasimAhmed4444/Nadeef_Dashboard.git
+cd Nadeef_Dashboard
 npm install
 npm run dev
 ```
 
-Open **http://localhost:5173**.
+Open **http://localhost:5173**. The app always starts on the login page.
+
+To show a client logo in the yellow login panel, add `public/client-logo.png`.
 
 ## Demo login
 
@@ -28,10 +30,10 @@ The login page also has a "Fill it in for me" button.
 
 | Page | Route | What works |
 |---|---|---|
-| Sign in | `/login` | Dummy login, error message, sign out from the sidebar |
+| Sign in | `/login` | Kitchen CCTV photo, feature tiles, dummy login, error message, sign out from the sidebar |
 | Overview | `/` | Today / 7 / 30 day switch, camera filter, KPIs, bars that open Problems, quick review |
 | Videos | `/videos` | Search, camera filter, status tabs, delete (with confirm), retry failed, live "processing" progress |
-| Watch video | `/videos/:id` | Real playable video, boxes that follow the people, problem list that jumps to the moment, timeline seek, speed, layer toggles, confirm / dismiss, mark a box wrong, draw a missed box, CSV report |
+| Watch video | `#/videos/:id` | Real playable video, boxes that follow the people, problem list that jumps to the moment, timeline seek, speed, layer toggles, confirm / dismiss, mark a box wrong, draw a missed box, CSV report |
 | Problems | `/problems` | Type chips, date / camera / status filters, status change per row, pagination, CSV export |
 | Review queue | `/review` | Pick the right label per box, progress bar, "All caught up" screen |
 | Accuracy | `/accuracy` | Model switch, sort by weakest, per-label bars |
