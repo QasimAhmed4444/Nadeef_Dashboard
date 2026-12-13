@@ -15,7 +15,7 @@ export const LABELS = {
 
 export const PROBLEM_TYPES = ['noGlove', 'maskWrong', 'noHairnet', 'noMask']
 
-export const SAMPLE_VIDEO = '/videos/sample-kitchen.mp4'
+export const SAMPLE_VIDEO = './videos/sample-kitchen.mp4'
 
 export const seedVideos = [
   { id: 'v1', name: 'VID_20261119_125818686_clip01.mp4', camera: 'Camera 01', branch: 'Karak 1', uploaded: 'Nov 21, 11:49 AM', daysAgo: 0, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },

@@ -1,7 +1,8 @@
-import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
+// base './' so the build also runs from any folder (and inside a Claude artifact)
 export default defineConfig({
+  base: './',
   plugins: [react()],
 })

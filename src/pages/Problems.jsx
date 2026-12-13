@@ -29,17 +29,16 @@ export default function Problems() {
 
   const exportCsv = () => {
     const rows = [['video', 'camera', 'start', 'end', 'problem', 'person', 'sure', 'status'], ...list.map((p) => { const v = vid(p.videoId); return [v.name, v.camera, fmt(p.start), fmt(p.end), LABELS[p.type].name, p.person, p.conf + '%', p.status] })]
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' }))
-    a.download = 'nadeef-problems.csv'; a.click()
-    toast(`Exported ${list.length} problems`)
+    navigator.clipboard.writeText(rows.map((r) => r.join(',')).join('\n'))
+      .then(() => toast(`Copied ${list.length} problems as CSV`))
+      .catch(() => toast('Copy was blocked by the browser'))
   }
 
   return (
     <>
       <header className="page-head">
         <div><h1>Problems</h1><p className="sub">Every problem from every video. One counts only when it lasts most of 3 seconds.</p></div>
-        <button className="btn" onClick={exportCsv}>Export CSV</button>
+        <button className="btn" onClick={exportCsv}>Copy CSV</button>
       </header>
 
       <div role="group" aria-label="Problem type" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

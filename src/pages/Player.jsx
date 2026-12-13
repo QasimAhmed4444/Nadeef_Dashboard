@@ -74,9 +74,9 @@ export default function Player() {
   }
   const report = () => {
     const rows = [['start', 'end', 'problem', 'person', 'sure', 'status'], ...list.map((p) => [fmt(p.start), fmt(p.end), LABELS[p.type].name, p.person, p.conf + '%', p.status])]
-    const blob = new Blob([rows.map((r) => r.join(',')).join('\n')], { type: 'text/csv' })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = video.name.replace(/\.\w+$/, '') + '-report.csv'; a.click()
-    toast('Report downloaded')
+    navigator.clipboard.writeText(rows.map((r) => r.join(',')).join('\n'))
+      .then(() => toast('Report copied as CSV'))
+      .catch(() => toast('Copy was blocked by the browser'))
   }
   const selected = list.find((p) => p.id === sel)
 
@@ -88,7 +88,7 @@ export default function Player() {
           <h1 className="ellipsis" style={{ fontSize: 24, maxWidth: 760 }} title={video.name}>{video.name}</h1>
           <p className="t14 muted" style={{ marginTop: 6 }}>{video.camera} · {video.branch} · {video.uploaded} · {fmt(dur)} · model rfdetr-small@9d87afcf9620</p>
         </div>
-        <button className="btn" onClick={report}><Icon name="download" />Download report</button>
+        <button className="btn" onClick={report}><Icon name="download" />Copy report</button>
       </header>
 
       <div className="row" style={{ gap: 20, alignItems: 'flex-start' }}>
