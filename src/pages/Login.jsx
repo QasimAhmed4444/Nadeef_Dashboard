@@ -55,7 +55,6 @@ export default function Login() {
           </ul>
         </div>
         <div className="photo">
-          <img className="photo-bg" src="./kitchen-cctv.jpg" alt="" aria-hidden="true" />
           <img src="./kitchen-cctv.jpg" alt="CCTV view of a restaurant cooking line. Each cook has a green box with the share of time their gloves, mask and hairnet were worn, between 94% and 100%." />
         </div>
       </section>
