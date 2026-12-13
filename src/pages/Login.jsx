@@ -1,33 +1,15 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useStore } from '../data/store.jsx'
-import { DEMO_LOGIN } from '../data/seed.js'
+import { DEMO_LOGIN, LABELS } from '../data/seed.js'
 import { Logo } from '../components/ui.jsx'
+import KitchenScene from '../components/KitchenScene.jsx'
 
-// A drawn camera frame: two cooks, the boxes the model puts around their gear.
-function CameraScene() {
-  return (
-    <div className="cam" aria-hidden="true">
-      <div className="cam-floor" />
-      <div className="cam-counter" />
-      <div className="cook c1"><span className="head" /><span className="body" /></div>
-      <div className="cook c2"><span className="head" /><span className="body" /></div>
-
-      <div className="bx person b-p1"><em>P1</em></div>
-      <div className="bx b-net" style={{ '--c': '#2DD4BF' }}><em>Hairnet</em></div>
-      <div className="bx b-mask1" style={{ '--c': '#60A5FA' }}><em>Mask</em></div>
-      <div className="bx b-glove1" style={{ '--c': '#4ADE80' }}><em>Glove</em></div>
-
-      <div className="bx person b-p2"><em>P2</em></div>
-      <div className="bx b-cap" style={{ '--c': '#FACC15' }}><em>Cap</em></div>
-      <div className="bx b-mask2" style={{ '--c': '#FB923C' }}><em>Mask under nose</em></div>
-      <div className="bx bad b-glove2" style={{ '--c': '#F97316' }}><em>No glove · P2</em></div>
-
-      <span className="rec"><i />Camera 01 · prep line</span>
-      <span className="flag"><b>1 moment to check</b>No glove, 0:09 to 0:13</span>
-    </div>
-  )
-}
+const GROUPS = [
+  { title: 'Worn right', note: 'cool colours', keys: ['cap', 'chefHat', 'glove', 'hairnet', 'mask'] },
+  { title: 'Needs a look', note: 'warm colours', keys: ['maskWrong', 'noGlove', 'noHairnet', 'noMask'] },
+  { title: 'Not sure yet', note: 'purple', keys: ['unsure'] },
+]
 
 export default function Login() {
   const { user, login } = useStore()
@@ -41,34 +23,31 @@ export default function Login() {
   const submit = (e) => {
     e.preventDefault()
     if (login(email, password)) nav('/')
-    else setError("We couldn't find that email and password together. Check both and try again.")
+    else setError("That email and password don't match. Try the demo login below.")
   }
+  const demo = () => { setEmail(DEMO_LOGIN.email); setPassword(DEMO_LOGIN.password); setError('') }
 
   return (
     <div className="auth">
       <section className="auth-hero">
-        <div className="brand light"><Logo light />Nadeef</div>
+        <KitchenScene />
         <div className="hero-copy">
-          <h1>Every glove, mask and hairnet, checked for you.</h1>
-          <p>Nadeef reads your kitchen camera footage and lines up the moments worth a second look, so you don't have to watch hours of video.</p>
+          <span className="hero-tag">AI hygiene checks for F&amp;B kitchens</span>
+          <h1>Your kitchen cameras, now checking every glove, mask and hairnet.</h1>
+          <p>Nadeef watches CCTV footage from your kitchens and shows managers exactly who slipped, what was missing and when it happened.</p>
         </div>
-        <CameraScene />
-        <ul className="facts">
-          <li><b>3 seconds</b>A slip has to last before it counts</li>
-          <li><b>9 checks</b>Gloves, masks, hair covers and more</li>
-          <li><b>In Saudi Arabia</b>Where your footage is stored</li>
-        </ul>
       </section>
 
-      <section className="auth-form">
-        <form onSubmit={submit} noValidate>
-          <div className="form-head">
-            <h2>Welcome back</h2>
-            <p>Sign in to see what your cameras caught.</p>
-          </div>
+      <section className="auth-side">
+        <div className="brand"><Logo />Nadeef</div>
 
-          <label className="stack-field">Work email
-            <input type="email" autoComplete="username" placeholder="you@restaurant.com" value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} required />
+        <form onSubmit={submit} noValidate className="auth-card">
+          <div className="form-head">
+            <h2>Log in to your kitchens</h2>
+            <p>Use the account your company admin set up for you.</p>
+          </div>
+          <label className="stack-field">Email
+            <input type="email" autoComplete="username" placeholder="name@company.com" value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} required />
           </label>
           <label className="stack-field">
             <span className="between" style={{ alignItems: 'center' }}>Password
@@ -76,18 +55,29 @@ export default function Login() {
             </span>
             <input type={show ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => { setPassword(e.target.value); setError('') }} required />
           </label>
-          <label className="keep"><input type="checkbox" defaultChecked />Keep me signed in on this device</label>
-
           {error && <p role="alert" className="auth-error">{error}</p>}
-          <button className="btn primary" type="submit" style={{ minHeight: 50, fontSize: 16 }}>Open dashboard</button>
-          <p className="t13 muted" style={{ lineHeight: 1.5 }}>Can't get in? Your company's admin can send you a new password.</p>
+          <button className="btn primary" type="submit" style={{ minHeight: 50, fontSize: 16 }}>Log in</button>
 
           <div className="demo">
-            <div><strong>Trying it out?</strong><span>{DEMO_LOGIN.email} · {DEMO_LOGIN.password}</span></div>
-            <button type="button" className="btn sm" onClick={() => { setEmail(DEMO_LOGIN.email); setPassword(DEMO_LOGIN.password); setError('') }}>Use demo login</button>
+            <div><strong>Demo account</strong><span>{DEMO_LOGIN.email}</span><span>Password: {DEMO_LOGIN.password}</span></div>
+            <button type="button" className="btn sm" onClick={demo}>Fill demo login</button>
           </div>
         </form>
-        <p className="auth-foot">Nadeef · hygiene checks for restaurant kitchens</p>
+
+        <div className="legend">
+          <h3>What the box colours mean</h3>
+          <p>Every box the AI draws on a cook is coloured by what it saw, like the colour codes on your kitchen boards.</p>
+          <div className="legend-grid">
+            {GROUPS.map((g) => (
+              <div key={g.title} className="legend-col">
+                <span className="legend-title">{g.title} <em>{g.note}</em></span>
+                {g.keys.map((k) => (
+                  <span key={k} className="legend-item"><span className="sq" style={{ borderColor: LABELS[k].color, background: LABELS[k].color + '22' }} />{LABELS[k].name}</span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   )

@@ -3,12 +3,9 @@ import { seedVideos, seedProblems, seedReview, seedCompanies, seedAdmins, DEMO_L
 
 const Store = createContext(null)
 
-function readSession() {
-  try { return JSON.parse(localStorage.getItem('nadeef-session') || 'null') } catch { return null }
-}
 
 export function StoreProvider({ children }) {
-  const [user, setUser] = useState(readSession)
+  const [user, setUser] = useState(null) // always start on the login page
   const [videos, setVideos] = useState(seedVideos)
   const [problems, setProblems] = useState(seedProblems)
   const [review, setReview] = useState(seedReview)
@@ -40,14 +37,12 @@ export function StoreProvider({ children }) {
     if (email.trim().toLowerCase() === DEMO_LOGIN.email && password === DEMO_LOGIN.password) {
       const u = { email: DEMO_LOGIN.email, name: 'Demo Admin' }
       setUser(u)
-      try { localStorage.setItem('nadeef-session', JSON.stringify(u)) } catch { /* storage off */ }
       return true
     }
     return false
   }
   const logout = () => {
     setUser(null)
-    try { localStorage.removeItem('nadeef-session') } catch { /* storage off */ }
   }
 
   const addVideo = (v) => setVideos((vs) => [{ ...v, id: 'v' + Date.now() }, ...vs])
