@@ -1,10 +1,25 @@
-// Dummy analytics for the client demo: two branches, their cameras,
-// and 31 days of hourly checks. Deterministic, so numbers stay the same on reload.
+// Dummy analytics for the client demo: cities > branches > cameras,
+// 31 days of hourly checks. Deterministic, so numbers stay the same on reload.
 
-export const BRANCHES = [
-  { id: 'makkah', name: 'Makkah', cameras: ['Prep line', 'Grill station', 'Cold kitchen', 'Bakery'] },
-  { id: 'madinah', name: 'Madinah', cameras: ['Prep line', 'Fryer', 'Salad bar'] },
+export const CITIES = [
+  {
+    id: 'makkah', name: 'Makkah',
+    branches: [
+      { id: 'mk-aziziyah', name: 'Al Aziziyah', cameras: 4 },
+      { id: 'mk-awali', name: 'Al Awali', cameras: 3 },
+      { id: 'mk-shisha', name: 'Al Shisha', cameras: 4 },
+    ],
+  },
+  {
+    id: 'madinah', name: 'Madinah',
+    branches: [
+      { id: 'md-quba', name: 'Quba', cameras: 4 },
+      { id: 'md-aqeeq', name: 'Al Aqeeq', cameras: 3 },
+    ],
+  },
 ]
+export const BRANCHES = CITIES.flatMap((c) => c.branches.map((b) => ({ ...b, city: c.id, cityName: c.name })))
+export const cameraNames = (branch) => Array.from({ length: branch.cameras }, (_, i) => `Camera ${i + 1}`)
 
 export const PERIODS = [
   { id: 'today', label: 'Today', days: [0], prev: [1] },
@@ -19,34 +34,22 @@ export const GEAR = [
   { id: 'hair', name: 'Hair covers', color: '#00b894' },
 ]
 
-const HOURS = range(6, 24) // kitchens open 6:00 to midnight
-const NOW_HOUR = 13 // "today" so far, for the demo
+const HOURS = range(6, 24)
+export const NOW_HOUR = 13
 
 function range(a, b) { return Array.from({ length: b - a }, (_, i) => a + i) }
 function rng(seed) { let s = seed % 2147483647; return () => (s = (s * 16807) % 2147483647) / 2147483647 }
 
-// how sloppy each camera tends to be, per gear
-const BIAS = {
-  'makkah|Prep line': { glove: 1.6, mask: 1.0, hair: 0.8 },
-  'makkah|Grill station': { glove: 0.9, mask: 1.4, hair: 1.5 },
-  'makkah|Cold kitchen': { glove: 0.7, mask: 0.8, hair: 0.7 },
-  'makkah|Bakery': { glove: 0.8, mask: 1.7, hair: 0.9 },
-  'madinah|Prep line': { glove: 1.2, mask: 0.7, hair: 0.6 },
-  'madinah|Fryer': { glove: 0.6, mask: 1.1, hair: 1.8 },
-  'madinah|Salad bar': { glove: 1.4, mask: 0.6, hair: 0.5 },
-}
-const BASE = { glove: 0.06, mask: 0.08, hair: 0.04 } // share of minutes out of compliance
+const BASE = { glove: 0.06, mask: 0.08, hair: 0.04 }
 
-// rows: { branch, camera, day, hour, observed (person-minutes), miss: {glove,mask,hair} }
 export const ROWS = (() => {
   const out = []
-  let seed = 7
+  let seed = 11
   for (const b of BRANCHES) {
-    for (const cam of b.cameras) {
-      const r = rng((seed += 101))
-      const bias = BIAS[b.id + '|' + cam]
+    for (const cam of cameraNames(b)) {
+      const r = rng((seed += 131))
+      const bias = { glove: 0.5 + r() * 1.3, mask: 0.5 + r() * 1.3, hair: 0.4 + r() * 1.3 }
       for (let day = 0; day <= 31; day++) {
-        // the last week has been improving a little
         const trend = 1 + Math.min(day, 14) * 0.025
         for (const hour of HOURS) {
           if (day === 0 && hour > NOW_HOUR) continue
@@ -54,10 +57,8 @@ export const ROWS = (() => {
           const people = Math.max(1, Math.round((2 + r() * 2) * (rush > 1 ? 1.3 : 1)))
           const observed = people * 60
           const miss = {}
-          for (const g of ['glove', 'mask', 'hair']) {
-            miss[g] = Math.round(observed * BASE[g] * bias[g] * rush * trend * (0.5 + r()))
-          }
-          out.push({ branch: b.id, camera: cam, day, hour, observed, miss })
+          for (const g of ['glove', 'mask', 'hair']) miss[g] = Math.round(observed * BASE[g] * bias[g] * rush * trend * (0.5 + r()))
+          out.push({ city: b.city, branch: b.id, camera: cam, day, hour, observed, miss })
         }
       }
     }
@@ -66,8 +67,6 @@ export const ROWS = (() => {
 })()
 
 const pct = (miss, obs) => (obs ? Math.max(0, Math.min(100, 100 - (miss / obs) * 100)) : 100)
-
-// minutes out of compliance turn into events: one problem per ~12 minutes
 function events(miss) {
   return {
     noGlove: Math.round(miss.glove / 12),
@@ -83,8 +82,6 @@ export function summarize(rows) {
   rows.forEach((r) => { m.glove += r.miss.glove; m.mask += r.miss.mask; m.hair += r.miss.hair })
   const ev = events(m)
   return {
-    observed: obs,
-    staffHours: Math.round(obs / 60),
     overall: pct(m.glove + m.mask + m.hair, obs * 3),
     gear: { glove: pct(m.glove, obs), mask: pct(m.mask, obs), hair: pct(m.hair, obs) },
     byType: ev,
@@ -92,51 +89,47 @@ export function summarize(rows) {
   }
 }
 
-export function filterRows({ branch, camera, days }) {
+// f = { city, branch, camera } where each is an id/name or 'all'
+export function filterRows(f, days) {
   const set = new Set(days)
-  return ROWS.filter((r) => set.has(r.day) && (branch === 'all' || r.branch === branch) && (camera === 'all' || r.camera === camera))
+  return ROWS.filter((r) => set.has(r.day) && (f.city === 'all' || r.city === f.city) && (f.branch === 'all' || r.branch === f.branch) && (f.camera === 'all' || r.camera === f.camera))
 }
 
-// trend points: by hour for a single day, by day otherwise (oldest first)
-export function trend({ branch, camera, period }) {
+export function trend(f, period) {
   const p = PERIODS.find((x) => x.id === period)
-  const rows = filterRows({ branch, camera, days: p.days })
+  const rows = filterRows(f, p.days)
   const byHour = p.days.length === 1
   const keys = byHour ? HOURS.filter((h) => !(p.days[0] === 0 && h > NOW_HOUR)) : [...p.days].reverse()
   return keys.map((k) => {
-    const rs = rows.filter((r) => (byHour ? r.hour === k : r.day === k))
-    const s = summarize(rs)
-    return { key: k, label: byHour ? `${String(k).padStart(2, '0')}:00` : dayLabel(k), ...s.gear, problems: s.problems }
+    const s = summarize(rows.filter((r) => (byHour ? r.hour === k : r.day === k)))
+    return { key: k, label: byHour ? `${String(k).padStart(2, '0')}:00` : dayLabel(k), overall: s.overall, ...s.gear, problems: s.problems }
   })
 }
 
-export function byHourOfDay(rows) {
-  return HOURS.map((h) => ({ hour: h, problems: summarize(rows.filter((r) => r.hour === h)).problems }))
+export function byHourOfDay(rows, period) {
+  return HOURS.filter((h) => period !== 'today' || h <= NOW_HOUR).map((h) => ({ hour: h, label: `${h}:00`, problems: summarize(rows.filter((r) => r.hour === h)).problems }))
 }
 
 export function dayLabel(d) {
-  const t = new Date(2026, 11, 13) // demo "today"
+  const t = new Date(2026, 11, 13)
   t.setDate(t.getDate() - d)
   return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
 
-// recent alerts for the alert list (newest first)
 const TYPES = ['noGlove', 'noGlove', 'maskWrong', 'maskWrong', 'noHairnet', 'noMask']
 export const SEED_ALERTS = (() => {
   const r = rng(4242)
   const list = []
   let minutes = 2
-  for (let i = 0; i < 24; i++) {
-    const b = BRANCHES[Math.floor(r() * 2)]
-    const cam = b.cameras[Math.floor(r() * b.cameras.length)]
-    const t = new Date(2026, 11, 13, 13, 0, 0)
-    t.setMinutes(t.getMinutes() - minutes)
-    minutes += 3 + Math.floor(r() * 14)
+  for (let i = 0; i < 30; i++) {
+    const b = BRANCHES[Math.floor(r() * BRANCHES.length)]
+    const cams = cameraNames(b)
     list.push({
-      id: 'a' + i, branch: b.id, camera: cam, type: TYPES[Math.floor(r() * TYPES.length)],
-      person: 'P' + (1 + Math.floor(r() * 4)), held: 3 + Math.floor(r() * 9), conf: 70 + Math.floor(r() * 28),
-      time: t, videoId: 'v1', at: 9 + Math.floor(r() * 15), acked: i > 6 && r() > 0.5,
+      id: 'a' + i, city: b.city, branch: b.id, camera: cams[Math.floor(r() * cams.length)],
+      type: TYPES[Math.floor(r() * TYPES.length)], person: 'P' + (1 + Math.floor(r() * 4)),
+      conf: 70 + Math.floor(r() * 28), minutesAgo: minutes, videoId: 'v1', at: 9 + Math.floor(r() * 15), acked: i > 6 && r() > 0.5,
     })
+    minutes += 3 + Math.floor(r() * 14)
   }
   return list
 })()

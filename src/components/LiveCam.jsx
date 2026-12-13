@@ -115,7 +115,7 @@ export default function LiveCam({ cameraLabel, onEvent, paused }) {
           )
         })}
 
-        <rect x="14" y="14" width="214" height="26" rx="13" fill="#000" fillOpacity=".6" />
+        <rect x="14" y="14" width={46 + cameraLabel.length * 7.6} height="26" rx="13" fill="#000" fillOpacity=".6" />
         <circle cx="30" cy="27" r="5" fill="#F87171" className="ks-rec" />
         <text x="42" y="32" fontSize="12.5" fill="#fff" fontWeight="600" fontFamily="Inter, sans-serif">LIVE · {cameraLabel}</text>
         <rect x="676" y="14" width="110" height="26" rx="13" fill="#000" fillOpacity=".6" />

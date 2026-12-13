@@ -130,3 +130,18 @@ export function BarList({ rows, max, onPick, selected, format = (v) => v }) {
     </div>
   )
 }
+
+// Tiny trend line for KPI cells.
+export function Sparkline({ values, color = '#5B6670', width = 84, height = 26 }) {
+  if (!values.length) return null
+  const lo = Math.min(...values), hi = Math.max(...values)
+  const span = hi - lo || 1
+  const x = (i) => (values.length === 1 ? width / 2 : (i / (values.length - 1)) * (width - 4) + 2)
+  const y = (v) => height - 3 - ((v - lo) / span) * (height - 6)
+  return (
+    <svg width={width} height={height} aria-hidden="true" style={{ display: 'block' }}>
+      <path d={values.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('')} fill="none" stroke={color} strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={x(values.length - 1)} cy={y(values[values.length - 1])} r="2.5" fill={color} />
+    </svg>
+  )
+}
