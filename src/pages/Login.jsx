@@ -15,7 +15,7 @@ function ClientLogo() {
       </div>
     )
   }
-  return <img className="client-logo" src="./client-logo.png" alt="Restaurant logo" onError={() => setMissing(true)} />
+  return <img className="client-logo" src="./client-logo.png" alt="Karak Express" onError={() => setMissing(true)} />
 }
 
 const FEATURES = [
@@ -27,8 +27,8 @@ const FEATURES = [
 export default function Login() {
   const { user, login } = useStore()
   const nav = useNavigate()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState(DEMO_LOGIN.email) // demo: filled in for now
+  const [password, setPassword] = useState(DEMO_LOGIN.password)
   const [show, setShow] = useState(false)
   const [error, setError] = useState('')
   if (user) return <Navigate to="/" replace />
@@ -38,7 +38,6 @@ export default function Login() {
     if (login(email, password)) nav('/')
     else setError("That email and password don't match. Try the demo account below.")
   }
-  const demo = () => { setEmail(DEMO_LOGIN.email); setPassword(DEMO_LOGIN.password); setError('') }
 
   return (
     <div className="auth3">
@@ -61,7 +60,7 @@ export default function Login() {
       </section>
 
       <section className="login-col">
-        <div className="brand big"><Logo />Nadeef</div>
+        <div className="brand big">Nadeef</div>
         <form onSubmit={submit} noValidate className="login-card">
           <div className="form-head">
             <h2>Log in to your kitchens</h2>
@@ -78,10 +77,7 @@ export default function Login() {
           </label>
           {error && <p role="alert" className="auth-error">{error}</p>}
           <button className="btn primary login-btn" type="submit">Log in</button>
-          <div className="demo">
-            <div><strong>Demo account</strong><span>{DEMO_LOGIN.email}</span><span>Password: {DEMO_LOGIN.password}</span></div>
-            <button type="button" className="btn" onClick={demo}>Fill demo login</button>
-          </div>
+          <p className="demo-note">Demo account is filled in for now. Just press Log in.</p>
         </form>
       </section>
     </div>
