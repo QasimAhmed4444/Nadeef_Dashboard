@@ -18,6 +18,14 @@ Open **http://localhost:5173**. The app always starts on the login page.
 
 To show a client logo in the yellow login panel, add `public/client-logo.png`.
 
+## One file, no install
+
+```bash
+npm run build:single
+```
+
+This makes `dist-single/index.html`: the whole app in one file. Double-click it to open it in a browser.
+
 ## Demo login
 
 | Email | Password |
