@@ -36,11 +36,11 @@ export function Icon({ name, size = 18, fill, ...rest }) {
   )
 }
 
-export function Logo() {
+export function Logo({ light }) {
   return (
-    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#1B2228" strokeWidth="2" aria-hidden="true">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke={light ? '#FFFFFF' : '#1B2228'} strokeWidth="2" aria-hidden="true">
       <path d="M2 8V2h6M18 2h6v6M24 18v6h-6M8 24H2v-6" />
-      <rect x="9" y="9" width="8" height="8" rx="1.5" stroke="#0B6B55" />
+      <rect x="9" y="9" width="8" height="8" rx="1.5" stroke={light ? '#4ADE80' : '#0B6B55'} />
     </svg>
   )
 }
