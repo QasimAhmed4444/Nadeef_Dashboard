@@ -118,9 +118,11 @@ p { margin: 0; }
 .feat svg { width: clamp(24px, 4vh, 34px); height: clamp(24px, 4vh, 34px); flex: none; }
 .feat li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #FFF3D1; border-radius: 12px; padding: clamp(8px, 1.4vh, 12px) 18px; font-size: clamp(17px, min(1.6vw, 3vh), 24px); color: #14213D; }
 .photo { flex: 1 1 auto; min-width: 0; position: relative; background: #2A2F33; }
-.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 65% center; display: block; }
+.photo { overflow: hidden; }
+.photo .photo-bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.55); }
+.photo img:not(.photo-bg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .login-col { flex: 0 1 560px; min-width: 340px; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 3vh, 28px); padding: clamp(16px, 4vh, 40px) clamp(24px, 3vw, 56px); background: #F7F9FA; }
-.brand.big { font-size: clamp(26px, 4.4vh, 36px); padding: 0 4px; }
+.brand.big { font-size: clamp(28px, 4.8vh, 40px); padding: 0 4px; margin-bottom: clamp(8px, 4vh, 40px); }
 .brand.big svg { width: 40px; height: 40px; }
 .login-card { display: flex; flex-direction: column; gap: clamp(12px, 2.4vh, 20px); background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 3.6vh, 32px) clamp(20px, 2.5vw, 32px); box-shadow: 0 10px 30px rgba(16,32,27,.06); }
 .login-card .stack-field { font-size: clamp(15px, 2.2vh, 17px); font-weight: 600; }

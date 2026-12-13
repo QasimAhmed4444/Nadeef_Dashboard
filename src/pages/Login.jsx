@@ -55,6 +55,7 @@ export default function Login() {
           </ul>
         </div>
         <div className="photo">
+          <img className="photo-bg" src="./kitchen-cctv.jpg" alt="" aria-hidden="true" />
           <img src="./kitchen-cctv.jpg" alt="CCTV view of a restaurant cooking line. Each cook has a green box with the share of time their gloves, mask and hairnet were worn, between 94% and 100%." />
         </div>
       </section>
@@ -63,8 +64,8 @@ export default function Login() {
         <div className="brand big">Nadeef</div>
         <form onSubmit={submit} noValidate className="login-card">
           <div className="form-head">
-            <h2>Log in to your kitchens</h2>
-            <p>Use the account your company admin set up for you.</p>
+            <h2>Welcome back</h2>
+            <p>Sign in to see today's hygiene checks across all your kitchens.</p>
           </div>
           <label className="stack-field">Email
             <input type="email" autoComplete="username" placeholder="name@company.com" value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} required />
@@ -77,7 +78,6 @@ export default function Login() {
           </label>
           {error && <p role="alert" className="auth-error">{error}</p>}
           <button className="btn primary login-btn" type="submit">Log in</button>
-          <p className="demo-note">Demo account is filled in for now. Just press Log in.</p>
         </form>
       </section>
     </div>
