@@ -1,183 +1,237 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore, fmt } from '../data/store.jsx'
 import { LABELS, PROBLEM_TYPES } from '../data/seed.js'
-import { Icon, TypeChip, Thumb } from '../components/ui.jsx'
+import { BRANCHES, PERIODS, GEAR, filterRows, summarize, trend, byHourOfDay, SEED_ALERTS } from '../data/analytics.js'
+import { Icon, TypeChip } from '../components/ui.jsx'
+import { LineChart, ColumnChart, BarList } from '../components/charts.jsx'
+import LiveCam from '../components/LiveCam.jsx'
 
-const RANGES = [['Today', 1], ['7 days', 7], ['30 days', 30]]
+const pct1 = (v) => v.toFixed(1) + '%'
+
+function Delta({ now, before, goodWhenUp, suffix = '' }) {
+  if (before == null) return null
+  const d = now - before
+  if (Math.abs(d) < 0.05) return <span className="delta flat">No change</span>
+  const good = goodWhenUp ? d > 0 : d < 0
+  return (
+    <span className={'delta ' + (good ? 'good' : 'bad')}>
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d={d > 0 ? 'M5 1L9 8H1z' : 'M5 9L1 2h8z'} fill="currentColor" /></svg>
+      {Math.abs(d) < 10 && !Number.isInteger(d) ? Math.abs(d).toFixed(1) : Math.round(Math.abs(d))}{suffix}
+    </span>
+  )
+}
+
+function Gauge({ value }) {
+  const r = 34, c = 2 * Math.PI * r
+  const color = value >= 93 ? '#0B6B55' : value >= 91 ? '#D97706' : '#DC2626'
+  return (
+    <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+      <circle cx="42" cy="42" r={r} fill="none" stroke="#EEF1F3" strokeWidth="9" />
+      <circle cx="42" cy="42" r={r} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} transform="rotate(-90 42 42)" style={{ transition: 'stroke-dasharray .5s' }} />
+    </svg>
+  )
+}
+
+function ago(t) {
+  const m = Math.max(0, Math.round((Date.now() - t.getTime()) / 60000))
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ago`
+}
 
 export default function Overview() {
-  const { videos, problems, review, answerReview, toast, companies, companyId } = useStore()
+  const { review, answerReview, toast } = useStore()
   const nav = useNavigate()
-  const [range, setRange] = useState(7)
+  const [period, setPeriod] = useState('7d')
+  const [branch, setBranch] = useState('all')
   const [camera, setCamera] = useState('all')
-  const company = companies.find((c) => c.id === companyId)
+  const [alerts, setAlerts] = useState(() => SEED_ALERTS.map((a) => ({ ...a, time: new Date(Date.now() - (new Date(2026, 11, 13, 13).getTime() - a.time.getTime())) })))
+  const [livePaused, setLivePaused] = useState(false)
 
-  const data = useMemo(() => {
-    const vids = videos.filter((v) => v.daysAgo < range && (camera === 'all' || v.camera === camera))
-    const ids = new Set(vids.map((v) => v.id))
-    const probs = problems.filter((p) => ids.has(p.videoId) && p.status !== 'Dismissed')
-    const ready = vids.filter((v) => v.status === 'ready')
-    const footage = ready.length * 30 * 2
-    const bad = probs.reduce((s, p) => s + (p.end - p.start), 0)
-    const compliance = footage ? Math.max(0, Math.round(100 - (bad / footage) * 100)) : 100
-    const byType = PROBLEM_TYPES.map((t) => [t, probs.filter((p) => p.type === t).length]).sort((a, b) => b[1] - a[1])
-    const cams = ['Camera 01', 'Camera 02', 'Camera 03', 'Camera 04'].map((c) => {
-      const cp = probs.filter((p) => videos.find((v) => v.id === p.videoId)?.camera === c)
-      const top = PROBLEM_TYPES.map((t) => [t, cp.filter((p) => p.type === t).length]).sort((a, b) => b[1] - a[1])[0]
-      return { c, n: cp.length, top: cp.length ? LABELS[top[0]].name.toLowerCase() : null }
-    })
-    return { vids, probs, ready, compliance, byType, cams, footage }
-  }, [videos, problems, range, camera])
+  const p = PERIODS.find((x) => x.id === period)
+  const branchObj = BRANCHES.find((b) => b.id === branch)
+  const cameras = branchObj ? branchObj.cameras : []
+  const liveBranch = branchObj || BRANCHES[0]
+  const liveCamera = camera !== 'all' ? camera : liveBranch.cameras[0]
 
-  if (companyId !== 'c1') {
-    return (
-      <>
-        <h1>Overview</h1>
-        <div className="card" style={{ alignItems: 'center', textAlign: 'center', padding: 48 }}>
-          <h2>No videos yet for {company?.name}</h2>
-          <p className="muted">Add a branch and a camera in Admin, then upload the first clip.</p>
-          <div style={{ display: 'flex', gap: 8 }}><Link className="btn" to="/admin">Go to Admin</Link><Link className="btn primary" to="/videos/upload">Upload video</Link></div>
-        </div>
-      </>
-    )
-  }
+  const d = useMemo(() => {
+    const f = { branch, camera }
+    const now = summarize(filterRows({ ...f, days: p.days }))
+    const before = summarize(filterRows({ ...f, days: p.prev }))
+    const rowsNow = filterRows({ ...f, days: p.days })
+    const series = trend({ ...f, period })
+    const hours = byHourOfDay(rowsNow).filter((h) => period !== 'today' || h.hour <= 13).map((h) => ({ ...h, label: `${h.hour}:00` }))
+    const perBranch = BRANCHES.map((b) => ({ ...b, s: summarize(filterRows({ branch: b.id, camera: 'all', days: p.days })), prev: summarize(filterRows({ branch: b.id, camera: 'all', days: p.prev })) }))
+    const camList = (branchObj ? [branchObj] : BRANCHES).flatMap((b) => b.cameras.map((c) => ({ b, c, s: summarize(filterRows({ branch: b.id, camera: c, days: p.days })) })))
+    return { now, before, series, hours, perBranch, camList }
+  }, [branch, camera, period, p, branchObj])
 
-  const max = Math.max(1, ...data.byType.map((x) => x[1]))
-  const processing = videos.filter((v) => v.status === 'processing')
-  const latest = [...data.probs].sort((a, b) => videos.find((v) => v.id === a.videoId).daysAgo - videos.find((v) => v.id === b.videoId).daysAgo).slice(0, 5)
-  const recentReady = videos.filter((v) => v.status === 'ready').slice(0, 2)
-  const rangeName = RANGES.find((r) => r[1] === range)[0].toLowerCase()
+  const onLive = useCallback((e) => {
+    setAlerts((list) => [{ id: 'live' + Date.now(), branch: liveBranch.id, camera: liveCamera, type: e.type, person: e.person, conf: e.conf, held: 4, time: new Date(), videoId: 'v1', at: 9, live: true }, ...list].slice(0, 60))
+  }, [liveBranch.id, liveCamera])
+
+  const shownAlerts = alerts.filter((a) => (branch === 'all' || a.branch === branch) && (camera === 'all' || a.camera === camera)).slice(0, 12)
+  const openAlerts = alerts.filter((a) => !a.acked && (branch === 'all' || a.branch === branch) && (camera === 'all' || a.camera === camera)).length
+  const ack = (id) => { setAlerts((l) => l.map((a) => (a.id === id ? { ...a, acked: true } : a))); toast('Alert marked as handled') }
+
+  const typeRows = PROBLEM_TYPES.map((t) => ({ key: t, name: LABELS[t].name, value: d.now.byType[t], color: LABELS[t].color, swatch: LABELS[t].color })).sort((a, b) => b.value - a.value)
+  const branchMax = Math.max(...d.perBranch.map((b) => b.s.problems), 1)
+  const scope = [branchObj ? branchObj.name : 'All branches', camera !== 'all' ? camera : null, p.label].filter(Boolean).join(' · ')
 
   return (
     <>
-      <header className="page-head">
-        <div><h1>Overview</h1><p className="sub">How {company.name} did {range === 1 ? 'today' : `in the last ${rangeName}`}. Sample data shown.</p></div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-          <div className="seg" role="group" aria-label="Date range">
-            {RANGES.map(([l, v]) => <button key={v} className={range === v ? 'on' : ''} aria-pressed={range === v} onClick={() => setRange(v)}>{l}</button>)}
-          </div>
-          <label className="field">Camera
-            <select value={camera} onChange={(e) => setCamera(e.target.value)}>
-              <option value="all">All cameras</option>
-              {['Camera 01', 'Camera 02', 'Camera 03', 'Camera 04'].map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </label>
-          <Link className="btn primary" to="/videos/upload"><Icon name="upload" />Upload video</Link>
+      <header className="ov-head">
+        <div>
+          <h1>Overview</h1>
+          <p className="t14 muted" style={{ marginTop: 4 }}>{scope}</p>
         </div>
+        <Link className="btn primary" to="/videos/upload"><Icon name="upload" />Upload video</Link>
       </header>
 
-      <section className="row" aria-label="Key numbers">
-        <div className="card kpi"><span className="t13 muted">Compliance</span><span className="num">{data.compliance}%</span><div className="bar"><div style={{ width: data.compliance + '%' }} /></div><span className="t13" style={{ color: 'var(--green)', fontWeight: 500 }}>Share of footage with no problem</span></div>
-        <Link to="/problems" className="card kpi" style={{ textDecoration: 'none', color: 'inherit' }}><span className="t13 muted">Problems found</span><span className="num" style={{ color: '#B4361A' }}>{data.probs.length}</span><span className="t13 muted">Each one held for most of 3 seconds</span><span className="t13" style={{ color: 'var(--green)', fontWeight: 600 }}>See all problems</span></Link>
-        <Link to="/videos" className="card kpi" style={{ textDecoration: 'none', color: 'inherit' }}><span className="t13 muted">Videos checked</span><span className="num">{data.ready.length}</span><span className="t13 muted">{fmt(data.ready.length * 30)} of footage</span><span className="t13" style={{ color: 'var(--ink-2)', fontWeight: 500 }}>{processing.length} still processing</span></Link>
-        <Link to="/review" className="card kpi" style={{ textDecoration: 'none', color: 'inherit' }}><span className="t13 muted">Waiting for your review</span><span className="num" style={{ color: 'var(--purple)' }}>{review.length}</span><span className="t13 muted">Boxes the model was unsure of</span><span className="t13" style={{ color: 'var(--green)', fontWeight: 600 }}>Review now</span></Link>
+      <div className="filters" role="group" aria-label="Filters">
+        <div className="seg">
+          {PERIODS.map((x) => <button key={x.id} className={period === x.id ? 'on' : ''} aria-pressed={period === x.id} onClick={() => setPeriod(x.id)}>{x.label}</button>)}
+        </div>
+        <label className="field">Branch
+          <select value={branch} onChange={(e) => { setBranch(e.target.value); setCamera('all') }}>
+            <option value="all">All branches</option>
+            {BRANCHES.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+        </label>
+        <label className="field">Camera
+          <select value={camera} onChange={(e) => setCamera(e.target.value)} disabled={!branchObj} title={branchObj ? '' : 'Pick a branch first'}>
+            <option value="all">All cameras</option>
+            {cameras.map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </label>
+        {(branch !== 'all' || camera !== 'all') && <button className="btn ghost sm" onClick={() => { setBranch('all'); setCamera('all') }}>Clear</button>}
+      </div>
+
+      <section className="kpis" aria-label="Key numbers">
+        <div className="kpi-tile hero">
+          <Gauge value={d.now.overall} />
+          <div>
+            <span className="k-label">Compliance</span>
+            <span className="k-num">{pct1(d.now.overall)}</span>
+            <Delta now={d.now.overall} before={d.before.overall} goodWhenUp suffix=" pts" />
+          </div>
+        </div>
+        {GEAR.map((g) => (
+          <div key={g.id} className="kpi-tile">
+            <span className="k-label">{g.name}</span>
+            <span className="k-num">{pct1(d.now.gear[g.id])}</span>
+            <div className="bar" style={{ height: 6 }}><div style={{ width: d.now.gear[g.id] + '%', background: g.color }} /></div>
+            <Delta now={d.now.gear[g.id]} before={d.before.gear[g.id]} goodWhenUp suffix=" pts" />
+          </div>
+        ))}
+        <Link to="/problems" className="kpi-tile link">
+          <span className="k-label">Problems</span>
+          <span className="k-num" style={{ color: '#B4361A' }}>{d.now.problems.toLocaleString()}</span>
+          <Delta now={d.now.problems} before={d.before.problems} />
+        </Link>
+        <Link to="/review" className="kpi-tile link">
+          <span className="k-label">To review</span>
+          <span className="k-num" style={{ color: 'var(--purple)' }}>{review.length}</span>
+          <span className="k-sub">{openAlerts} open alerts</span>
+        </Link>
       </section>
 
       <div className="row">
-        <section className="card grow2">
-          <div className="between"><h2>Problems by type</h2><span className="t13 muted">{data.probs.length} in this period</span></div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {data.byType.map(([t, n]) => (
-              <button key={t} onClick={() => nav('/problems?type=' + t)} style={{ display: 'flex', alignItems: 'center', gap: 12, border: 0, background: 'transparent', padding: 0, color: 'inherit' }}>
-                <span style={{ width: 150, flex: 'none', fontSize: 14, display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left' }}><span className="sq" style={{ width: 12, height: 12, borderColor: LABELS[t].color }} />{LABELS[t].name}</span>
-                <span style={{ flex: 1, height: 22, background: '#F4F6F7', borderRadius: 6 }}><span style={{ display: 'block', width: (n / max) * 100 + '%', height: 22, background: LABELS[t].color, borderRadius: 6, transition: 'width .4s' }} /></span>
-                <span style={{ width: 32, textAlign: 'right', fontWeight: 600, fontSize: 14 }}>{n}</span>
-              </button>
-            ))}
+        <section className="card grow2 live-card" style={{ padding: 0, overflow: 'hidden', gap: 0 }}>
+          <div className="between" style={{ padding: '16px 18px', alignItems: 'center' }}>
+            <h2><span className="live-dot" />Live · {liveBranch.name}</h2>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span className="t13 muted">{liveCamera}</span>
+              <button className="btn sm" onClick={() => setLivePaused((v) => !v)} aria-pressed={livePaused}>{livePaused ? 'Resume' : 'Pause'}</button>
+            </div>
           </div>
-          <p className="t13 muted" style={{ borderTop: '1px solid var(--line-2)', paddingTop: 14 }}>
-            {data.probs.length ? `Most problems are "${LABELS[data.byType[0][0]].name.toLowerCase()}". Click a bar to see them.` : 'No problems in this period.'}
-          </p>
+          <LiveCam cameraLabel={`${liveBranch.name} · ${liveCamera}`} onEvent={onLive} paused={livePaused} />
         </section>
 
-        <section className="card grow1">
-          <h2>Processing now</h2>
-          {processing.length === 0 && <p className="t14 muted">Nothing processing. Upload a clip to start.</p>}
-          {processing.map((v) => (
-            <div key={v.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div className="between t14"><span style={{ fontWeight: 500 }}>{v.camera} · {v.branch}</span><span className="muted">{v.progress}%</span></div>
-              <div className="bar"><div style={{ width: v.progress + '%' }} /></div>
-              <span className="t12 muted">About {Math.ceil(((100 - v.progress) / 4) * 1.5)} s left in this demo</span>
-            </div>
-          ))}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid var(--line-2)', paddingTop: 14 }}>
-            <span className="t13 muted">Ready recently</span>
-            {recentReady.map((v) => {
-              const n = problems.filter((p) => p.videoId === v.id).length
-              return (
-                <Link key={v.id} to={'/videos/' + v.id} className="between t14" style={{ color: 'inherit', textDecoration: 'none', alignItems: 'center' }}>
-                  <span className="ellipsis" style={{ maxWidth: 180 }}>{v.name}</span>
-                  {n ? <span className="chip" style={{ color: '#B4361A', background: '#FDEEE8' }}>{n} problems</span> : <span className="chip" style={{ color: 'var(--green)', background: 'var(--green-soft)' }}>All clear</span>}
-                </Link>
-              )
-            })}
+        <section className="card grow1 alerts-card" style={{ gap: 12 }}>
+          <div className="between"><h2>Latest alerts</h2><span className="chip" style={{ color: '#B4361A', background: '#FDEEE8' }}>{openAlerts} open</span></div>
+          <div className="alerts">
+            {shownAlerts.map((a) => (
+              <div key={a.id} className={'alert' + (a.live ? ' fresh' : '') + (a.acked ? ' done' : '')}>
+                <span className="alert-bar" style={{ background: LABELS[a.type].color }} />
+                <div className="alert-body">
+                  <div className="between" style={{ alignItems: 'center' }}><TypeChip type={a.type} /><span className="t12 muted">{ago(a.time)}</span></div>
+                  <span className="t13">{a.person} · {BRANCHES.find((b) => b.id === a.branch).name} · {a.camera}</span>
+                  <div className="alert-actions">
+                    <Link to={`/videos/${a.videoId}?t=${a.at}`} className="t13" style={{ fontWeight: 600 }}>Watch</Link>
+                    {a.acked ? <span className="t13 muted">Handled</span> : <button className="link-btn t13" style={{ padding: 0 }} onClick={() => ack(a.id)}>Mark handled</button>}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {shownAlerts.length === 0 && <p className="t14 muted">No alerts here.</p>}
           </div>
+          <Link to="/problems" className="t14" style={{ fontWeight: 600 }}>All problems</Link>
         </section>
       </div>
 
       <div className="row">
-        <section className="card flush grow2" style={{ paddingTop: 20 }}>
-          <div className="between" style={{ padding: '0 22px 14px' }}><h2>Latest problems</h2><Link to="/problems" className="t14" style={{ fontWeight: 600 }}>See all</Link></div>
-          <div className="tbl-wrap">
-            <table className="tbl" style={{ minWidth: 620 }}>
-              <thead><tr><th style={{ width: '14%' }}>Moment</th><th style={{ width: '26%' }}>Problem</th><th style={{ width: '10%' }}>Person</th><th style={{ width: '30%' }}>Camera</th><th style={{ width: '20%' }}></th></tr></thead>
-              <tbody>
-                {latest.map((p) => {
-                  const v = videos.find((x) => x.id === p.videoId)
-                  return (
-                    <tr key={p.id} className="clickable" onClick={() => nav(`/videos/${p.videoId}?t=${p.start}`)}>
-                      <td><Thumb time={`${fmt(p.start)}–${fmt(p.end)}`} /></td>
-                      <td><TypeChip type={p.type} /></td>
-                      <td style={{ fontWeight: 600 }}>{p.person}</td>
-                      <td>{v.camera} · {v.branch}<div className="t12 muted">{v.uploaded}</div></td>
-                      <td className="right"><Link to={`/videos/${p.videoId}?t=${p.start}`} style={{ fontWeight: 600 }} onClick={(e) => e.stopPropagation()}>Watch</Link></td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+        <section className="card grow2">
+          <div className="between"><h2>Compliance over time</h2><span className="t13 muted">{p.days.length === 1 ? 'by hour' : 'by day'}</span></div>
+          <LineChart data={d.series} series={GEAR.map((g) => ({ key: g.id, name: g.name, color: g.color }))} />
+        </section>
+        <section className="card grow1">
+          <div className="between"><h2>Problems by type</h2><span className="t13 muted">{d.now.problems.toLocaleString()}</span></div>
+          <BarList rows={typeRows} onPick={(t) => nav('/problems?type=' + t)} />
+        </section>
+      </div>
+
+      <div className="row">
+        <section className="card grow1">
+          <div className="between"><h2>Problems by branch</h2></div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            {d.perBranch.map((b) => (
+              <button key={b.id} className={'branch-row' + (branch === b.id ? ' on' : '')} onClick={() => { setBranch(branch === b.id ? 'all' : b.id); setCamera('all') }}>
+                <div className="between" style={{ alignItems: 'baseline' }}>
+                  <span style={{ fontWeight: 600, fontSize: 15 }}>{b.name}</span>
+                  <span className="t13"><strong style={{ fontSize: 18 }}>{b.s.problems.toLocaleString()}</strong> <Delta now={b.s.problems} before={b.prev.problems} /></span>
+                </div>
+                <div className="stack" style={{ width: (b.s.problems / branchMax) * 100 + '%' }}>
+                  {PROBLEM_TYPES.map((t) => b.s.byType[t] > 0 && <span key={t} title={`${LABELS[t].name}: ${b.s.byType[t]}`} style={{ flex: b.s.byType[t], background: LABELS[t].color }} />)}
+                </div>
+                <div className="between t12 muted"><span>Compliance {pct1(b.s.overall)}</span><span>{b.cameras.length} cameras</span></div>
+              </button>
+            ))}
+            <div className="legend-row">
+              {PROBLEM_TYPES.map((t) => <span key={t}><i style={{ background: LABELS[t].color }} />{LABELS[t].name}</span>)}
+            </div>
           </div>
         </section>
+        <section className="card grow2">
+          <div className="between"><h2>Compliance by camera</h2><span className="t13 muted">Click to filter</span></div>
+          <BarList
+            rows={[...d.camList].sort((a, b) => a.s.overall - b.s.overall).map(({ b, c, s }) => ({ key: b.id + '|' + c, name: c, sub: b.name, value: s.overall, color: s.overall >= 93 ? '#0B6B55' : s.overall >= 91 ? '#D97706' : '#DC2626' }))}
+            max={100} format={pct1} selected={camera !== 'all' ? branch + '|' + camera : null}
+            onPick={(k) => { const [bid, c] = k.split('|'); setBranch(bid); setCamera(camera === c && branch === bid ? 'all' : c) }}
+          />
+          <div className="legend-row"><span><i style={{ background: '#0B6B55' }} />93% and up</span><span><i style={{ background: '#D97706' }} />91–93%</span><span><i style={{ background: '#DC2626' }} />Under 91%</span></div>
+        </section>
+      </div>
 
-        <section className="card grow1" style={{ gap: 14 }}>
-          <div className="between"><h2>Needs your review</h2><span className="chip" style={{ color: 'var(--purple)', background: 'var(--purple-soft)' }}>{review.length} waiting</span></div>
-          <p className="t13 muted">Your answers train the next model.</p>
+      <div className="row">
+        <section className="card grow2">
+          <div className="between"><h2>Problems by hour of day</h2><span className="t13 muted">Rush hours stand out</span></div>
+          <ColumnChart data={d.hours} valueKey="problems" labelKey="label" color="#EA580C" format={(v) => `${v} problems`} highlight={(h) => (h.hour >= 12 && h.hour <= 14) || (h.hour >= 19 && h.hour <= 21)} />
+        </section>
+
+        <section className="card grow1" style={{ gap: 12 }}>
+          <div className="between"><h2>Needs your review</h2><span className="chip" style={{ color: 'var(--purple)', background: 'var(--purple-soft)' }}>{review.length}</span></div>
           {review.slice(0, 2).map((r) => (
-            <div key={r.id} style={{ display: 'flex', flexDirection: 'column', gap: 10, border: '1px solid #E5DDFB', borderRadius: 10, padding: 12 }}>
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                <div className="thumb" style={{ width: 64 }}><span style={{ width: 22, height: 18, border: '2px solid #8B5CF6', borderRadius: 3 }} /></div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}><span className="t14" style={{ fontWeight: 600 }}>{r.guess} · {r.conf}% sure</span><span className="t12 muted">{r.who} · {videos.find((v) => v.id === r.videoId)?.camera} · {fmt(r.at)}</span></div>
-              </div>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button className="btn sm" style={{ flex: 1 }} onClick={() => { answerReview(r.id); toast('Saved: the model was right') }}>Correct</button>
-                <button className="btn sm" style={{ flex: 1 }} onClick={() => { answerReview(r.id); toast('Saved: marked as a wrong box') }}>Wrong box</button>
+            <div key={r.id} className="review-mini">
+              <div className="thumb" style={{ width: 60, height: 40 }}><span style={{ width: 20, height: 16, border: '2px solid #8B5CF6', borderRadius: 3 }} /></div>
+              <div style={{ flex: 1, minWidth: 0 }}><div className="t14" style={{ fontWeight: 600 }}>{r.guess}</div><div className="t12 muted">{r.who} · {r.conf}% sure · {fmt(r.at)}</div></div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button className="icon-btn" aria-label="Model was right" title="Right" onClick={() => { answerReview(r.id); toast('Saved: the model was right') }} style={{ color: 'var(--green)', border: '1px solid var(--line)' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg></button>
+                <button className="icon-btn" aria-label="Wrong box" title="Wrong" onClick={() => { answerReview(r.id); toast('Saved: wrong box') }} style={{ color: 'var(--red)', border: '1px solid var(--line)' }}><Icon name="x" size={16} /></button>
               </div>
             </div>
           ))}
           {review.length === 0 && <p className="t14 muted">All caught up.</p>}
           <Link to="/review" className="t14" style={{ fontWeight: 600 }}>Open review queue</Link>
-        </section>
-      </div>
-
-      <div className="row">
-        <section className="card grow2">
-          <div className="between"><h2>Problems by camera</h2><span className="t13 muted">Click a camera to see its videos</span></div>
-          <div className="row" style={{ gap: 12 }}>
-            {data.cams.map(({ c, n, top }) => (
-              <button key={c} onClick={() => setCamera(c)} style={{ flex: '1 1 150px', border: camera === c ? '2px solid var(--ink)' : '1px solid var(--line-2)', borderRadius: 10, padding: 14, display: 'flex', flexDirection: 'column', gap: 6, background: '#fff', textAlign: 'left' }}>
-                <span className="t13 muted">{c} · Karak 1</span>
-                <span style={{ fontSize: 22, fontWeight: 700, color: n > 3 ? '#B4361A' : 'var(--green)' }}>{n}</span>
-                <span className="t12 muted">{top ? 'Mostly ' + top : 'All clear'}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-        <section className="card dark grow1" style={{ gap: 12 }}>
-          <span className="t12" style={{ fontWeight: 600, color: '#7FD3BC', letterSpacing: '.04em', textTransform: 'uppercase' }}>Coming next</span>
-          <h2 style={{ color: '#fff' }}>Live cameras and alerts</h2>
-          <p className="t14" style={{ lineHeight: 1.5, color: '#B9C2C9' }}>Watch your kitchen cameras live, get a message within seconds when someone takes their gloves off, and set rules by zone, such as gloves at the prep table but not at the sink.</p>
-          <button className="link-btn" style={{ color: '#7FD3BC', padding: 0, textAlign: 'left' }} onClick={() => toast('Thanks! We noted your interest.')}>Tell us what you need</button>
         </section>
       </div>
     </>

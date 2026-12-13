@@ -12,18 +12,12 @@ const items = [
 ]
 
 export default function Layout() {
-  const { user, logout, review, companies, companyId, setCompanyId, toast } = useStore()
+  const { user, logout, review, toast } = useStore()
   const nav = useNavigate()
   return (
     <div className="app">
       <nav className="sidebar" aria-label="Main">
         <NavLink to="/" className="brand"><Logo />Nadeef</NavLink>
-        <label className="stack-field" style={{ padding: '0 8px', fontSize: 12, color: 'var(--muted)', fontWeight: 400 }}>
-          Company
-          <select value={companyId} onChange={(e) => { setCompanyId(e.target.value); toast('Showing ' + companies.find((c) => c.id === e.target.value).name) }} style={{ minHeight: 40, fontSize: 14, fontWeight: 600, background: 'var(--bg)' }}>
-            {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {items.map(([icon, label, to]) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
