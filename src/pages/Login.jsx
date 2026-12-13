@@ -65,7 +65,6 @@ export default function Login() {
         <form onSubmit={submit} noValidate className="login-card">
           <div className="form-head">
             <h2>Welcome back</h2>
-            <p>Sign in to see today's hygiene checks across all your kitchens.</p>
           </div>
           <label className="stack-field">Email
             <input type="email" autoComplete="username" placeholder="name@company.com" value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} required />
