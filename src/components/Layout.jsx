@@ -3,7 +3,7 @@ import { useStore } from '../data/store.jsx'
 import { Icon, Logo } from './ui.jsx'
 
 const items = [
-  ['overview', 'Overview', '/'],
+  ['overview', 'Dashboard', '/'],
   ['videos', 'Videos', '/videos'],
   ['problems', 'Problems', '/problems'],
   ['review', 'Review queue', '/review'],
@@ -17,7 +17,7 @@ export default function Layout() {
   return (
     <div className="app">
       <nav className="sidebar" aria-label="Main">
-        <NavLink to="/" className="brand"><Logo />Nadeef</NavLink>
+        <NavLink to="/" className="brand" aria-label="Vertexa"><img className="brand-logo" src="./vertexa-logo.png" alt="Vertexa" /></NavLink>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {items.map(([icon, label, to]) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>

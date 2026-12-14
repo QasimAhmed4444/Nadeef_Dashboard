@@ -494,3 +494,15 @@ p { margin: 0; }
 .lux-legend { margin-top: 4px; }
 .lux-donut { gap: 10px; }
 .lux-donut li a { padding-top: 4px; padding-bottom: 4px; font-size: 13px; }
+
+/* sidebar brand: Vertexa logo */
+.brand-logo { display: block; width: 150px; max-width: 100%; height: auto; }
+.side nav a, .sidebar nav a { white-space: nowrap; }
+
+/* sidebar: white + navy, no cream */
+.sidebar { background: #FFFFFF; border-right: 1px solid #E8EAEE; }
+.nav-link { color: #475467; white-space: nowrap; }
+.nav-link:hover { background: #F5F6F8; color: #14213D; }
+.nav-link.active { background: #13325F; color: #fff; box-shadow: none; }
+.nav-link.active:hover { background: #13325F; color: #fff; }
+.nav-link .chip { white-space: nowrap; }
