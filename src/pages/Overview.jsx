@@ -139,7 +139,7 @@ export default function Overview() {
     <div className="lux">
       <header className="lux-head">
         <div className="lux-brand">
-          <div className="lux-title"><h1>Welcome to Dashboard</h1><span className="lux-live"><i />Live · {liveCams} cameras online</span></div>
+          <div className="lux-title"><h1>Welcome to Dashboard</h1></div>
           <p className="lux-lead">Monitor your kitchen operations, hygiene, and compliance in real time.</p>
         </div>
         <div className="lux-filters" role="group" aria-label="Filters">
