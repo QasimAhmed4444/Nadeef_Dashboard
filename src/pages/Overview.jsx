@@ -222,14 +222,6 @@ export default function Overview() {
 
       <section className="lux-card">
         <div className="lux-card-head">
-          <h2><Ico d={ICONS.cal} size={18} />Problem hours<span className="lux-sub"> · last 7 days</span></h2>
-          <div className="lux-heat-key"><span>Fewer</span>{[0.07, 0.3, 0.55, 0.8, 1].map((a) => <i key={a} style={{ background: `rgba(19,50,95,${a})` }} />)}<span>More</span></div>
-        </div>
-        <HeatMap rows={d.heat} />
-      </section>
-
-      <section className="lux-card">
-        <div className="lux-card-head">
           <h2><Ico d={ICONS.list} size={18} />Needs your attention</h2>
           <div className="lux-pills">
             <button className={tab === 'alerts' ? 'on' : ''} onClick={() => setTab('alerts')}>Alerts · {openAlerts.length}</button>
