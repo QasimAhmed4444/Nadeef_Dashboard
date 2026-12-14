@@ -110,7 +110,6 @@ export function Recordings() {
           )
         })}
       </div>
-      <p className="t13 muted">A 30-second clip takes about 3½ minutes to check. You can leave this page; the video will be waiting under Ready.</p>
 
       {confirm && (
         <Modal title="Delete this video?" onClose={() => setConfirm(null)}
