@@ -37,7 +37,7 @@ export const GEAR = [
   { id: 'hair', name: 'Hair covers', color: '#00b894' },
 ]
 
-const HOURS = range(6, 24)
+export const HOURS = range(6, 24)
 export const NOW_HOUR = 13
 
 function range(a, b) { return Array.from({ length: b - a }, (_, i) => a + i) }

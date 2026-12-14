@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore, fmt } from '../data/store.jsx'
 import { LABELS, PROBLEM_TYPES } from '../data/seed.js'
-import { CITIES, BRANCHES, PERIODS, cameraNames, filterRows, summarize, trend, SEED_ALERTS } from '../data/analytics.js'
+import { CITIES, BRANCHES, PERIODS, HOURS, cameraNames, filterRows, summarize, trend, dayLabel, SEED_ALERTS } from '../data/analytics.js'
 import { Donut } from '../components/dashCharts.jsx'
 import { Sparkline } from '../components/charts.jsx'
 
@@ -52,6 +52,32 @@ function Change({ now, before, goodWhenUp, unit = '' }) {
   return <span className={'lux-change ' + (good ? 'up' : 'down')}>{d >= 0 ? '↑' : '↓'} {val}</span>
 }
 
+function HeatMap({ rows }) {
+  const [tip, setTip] = useState(null)
+  const vals = rows.flatMap((r) => r.cells.filter((c) => c.v != null).map((c) => c.v))
+  const max = Math.max(1, ...vals), min = Math.min(max, ...vals)
+  const level = (v) => 0.07 + 0.93 * Math.pow((v - min) / Math.max(1, max - min), 1.15)
+  return (
+    <div className="lux-heat" onMouseLeave={() => setTip(null)}>
+      <div className="lux-heat-grid" style={{ gridTemplateColumns: `64px repeat(${HOURS.length}, minmax(0, 1fr))` }}>
+        {rows.map((r) => (
+          <div className="lux-heat-row" key={r.day} style={{ display: 'contents' }}>
+            <span className="lux-heat-day">{r.label}</span>
+            {r.cells.map((c) => (
+              <span key={c.h} className={'lux-heat-cell' + (c.v == null ? ' empty' : '')}
+                style={c.v == null ? undefined : { background: `rgba(19,50,95,${level(c.v)})` }}
+                onMouseEnter={(e) => setTip(c.v == null ? null : { x: e.currentTarget.offsetLeft + e.currentTarget.offsetWidth / 2, y: e.currentTarget.offsetTop, text: `${r.label} · ${String(c.h).padStart(2, '0')}:00`, v: c.v })} />
+            ))}
+          </div>
+        ))}
+        <span />
+        {HOURS.map((h) => <span key={h} className="lux-heat-hour">{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</span>)}
+      </div>
+      {tip && <div className="lux-heat-tip" style={{ left: tip.x, top: tip.y }}><span><b>{tip.v}</b> problems</span><em>{tip.text}</em></div>}
+    </div>
+  )
+}
+
 export default function Overview() {
   const { review, answerReview, toast } = useStore()
   const [period, setPeriod] = useState('7d')
@@ -63,6 +89,7 @@ export default function Overview() {
   const [alerts, setAlerts] = useState(SEED_ALERTS)
 
   const p = PERIODS.find((x) => x.id === period)
+  const liveCams = (branch !== 'all' ? BRANCHES.filter((b) => b.id === branch) : BRANCHES.filter((b) => city === 'all' || b.city === city)).reduce((s, b) => s + (camera !== 'all' ? 1 : b.cameras), 0)
   const cityObj = CITIES.find((c) => c.id === city)
   const branchObj = BRANCHES.find((b) => b.id === branch)
 
@@ -76,7 +103,11 @@ export default function Overview() {
       ? cameraNames(bo).map((c) => ({ key: c, name: c, sub: bo.name, f: { city: bo.city, branch: bo.id, camera: c } }))
       : BRANCHES.filter((b) => city === 'all' || b.city === city).map((b) => ({ key: b.id, name: b.name, sub: b.cityName, f: { city: b.city, branch: b.id, camera: 'all' } }))
     const perUnit = units.map((u) => ({ ...u, s: summarize(filterRows(u.f, p.days)), b: summarize(filterRows(u.f, p.prev)) }))
-    return { now, before, series, perUnit }
+    const week = filterRows(f, [0, 1, 2, 3, 4, 5, 6])
+    const bucket = {}
+    week.forEach((r) => { (bucket[r.day + '-' + r.hour] ||= []).push(r) })
+    const heat = [6, 5, 4, 3, 2, 1, 0].map((day) => ({ day, label: day === 0 ? 'Today' : dayLabel(day), cells: HOURS.map((h) => { const b = bucket[day + '-' + h]; return { h, v: b ? summarize(b).problems : null } }) }))
+    return { now, before, series, perUnit, heat }
   }, [city, branch, camera, period, p])
 
   const inScope = (a) => (city === 'all' || a.city === city) && (branch === 'all' || a.branch === branch) && (camera === 'all' || a.camera === camera)
@@ -108,7 +139,7 @@ export default function Overview() {
     <div className="lux">
       <header className="lux-head">
         <div className="lux-brand">
-          <h1>Welcome to Dashboard</h1>
+          <div className="lux-title"><h1>Welcome to Dashboard</h1><span className="lux-live"><i />Live · {liveCams} cameras online</span></div>
           <p className="lux-lead">Monitor your kitchen operations, hygiene, and compliance in real time.</p>
         </div>
         <div className="lux-filters" role="group" aria-label="Filters">
@@ -142,8 +173,8 @@ export default function Overview() {
         {cards.map((c) => {
           const body = (
             <>
-              <span className="lux-kpi-top"><span className="lux-kpi-icon"><Ico d={c.icon} size={16} w={1.9} /></span><span className="lux-kpi-label">{c.label}</span></span>
-              <span className="lux-kpi-row"><span className="lux-kpi-value">{c.value}</span><Sparkline values={c.spark} color="rgba(255,255,255,.9)" width={72} height={28} /></span>
+              <span className="lux-kpi-top"><span className="lux-kpi-icon"><Ico d={c.icon} size={14} w={1.9} /></span><span className="lux-kpi-label">{c.label}</span></span>
+              <span className="lux-kpi-row"><span className="lux-kpi-value">{c.value}</span><Sparkline values={c.spark} color="rgba(255,255,255,.9)" width={56} height={22} /></span>
             </>
           )
           const cls = 'lux-kpi'
@@ -157,15 +188,17 @@ export default function Overview() {
         <section className="lux-card">
           <div className="lux-card-head"><h2><Ico d={ICONS.branch} size={18} />Compliance by {unitWord.toLowerCase()}</h2></div>
           <div className="lux-rank">
-            {ranked.map((u) => {
+            {ranked.map((u, i) => {
               const v = u.s.overall
+              const dv = v - u.b.overall
               const on = branchObj ? camera === u.key : branch === u.key
               const color = v >= TARGET ? C.slate : v >= 92 ? C.gold : C.clay
               return (
                 <button key={u.key} className={'lux-rank-row' + (on ? ' on' : '')} onClick={() => pickUnit(u.key)}>
+                  <span className="lux-rank-no">{i + 1}</span>
                   <span className="lux-rank-name">{u.name}<em>{u.sub}</em></span>
                   <span className="lux-rank-bar"><span style={{ width: `${Math.max(0, (v - 80) / 20) * 100}%`, background: color }} /><i style={{ left: `${((TARGET - 80) / 20) * 100}%` }} /></span>
-                  <span className="lux-rank-val">{pct1(v)}</span>
+                  <span className="lux-rank-val">{pct1(v)}<em className={dv >= 0 ? 'up' : 'down'}>{dv >= 0 ? '▲' : '▼'} {Math.abs(dv).toFixed(1)}</em></span>
                 </button>
               )
             })}
@@ -183,8 +216,17 @@ export default function Overview() {
               ))}
             </ul>
           </div>
+          <p className="lux-insight"><Ico d={ICONS.bolt} size={14} /><span><b>{typeParts[0].name}</b> is the top problem · {Math.round((typeParts[0].value / typeTotal) * 100)}% of all</span></p>
         </section>
       </div>
+
+      <section className="lux-card">
+        <div className="lux-card-head">
+          <h2><Ico d={ICONS.cal} size={18} />Problem hours<span className="lux-sub"> · last 7 days</span></h2>
+          <div className="lux-heat-key"><span>Fewer</span>{[0.07, 0.3, 0.55, 0.8, 1].map((a) => <i key={a} style={{ background: `rgba(19,50,95,${a})` }} />)}<span>More</span></div>
+        </div>
+        <HeatMap rows={d.heat} />
+      </section>
 
       <section className="lux-card">
         <div className="lux-card-head">
@@ -204,10 +246,10 @@ export default function Overview() {
                   return (
                     <tr key={a.id}>
                       <td><span className="lux-dot" style={{ background: TYPE_COLOR[a.type] }} />{agoText(a.minutesAgo)}</td>
-                      <td><span className={'lux-pill t-' + a.type}>{LABELS[a.type].name}</span></td>
-                      <td>{b.name}<span className="lux-muted"> · {b.cityName}</span></td>
-                      <td>{a.camera}</td>
-                      <td>{a.person}</td>
+                      <td><span className={'lux-pill t-' + a.type}>{LABELS[a.type].name}</span>{a.minutesAgo < 30 && <span className="lux-new">New</span>}</td>
+                      <td><span className="lux-br"><span className="lux-av">{b.name.replace(/[^A-Za-z ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2)}</span><span>{b.name}<span className="lux-muted"> · {b.cityName}</span></span></span></td>
+                      <td><span className="lux-cam"><Ico d={ICONS.cam} size={14} />{a.camera}</span></td>
+                      <td><span className="lux-conf">{a.person}<em>{a.conf}% sure</em></span></td>
                       <td className="lux-actions">
                         <Link to={`/videos/${a.videoId}?t=${a.at}`}>Watch</Link>
                         <button onClick={() => { setAlerts((l) => l.map((x) => (x.id === a.id ? { ...x, acked: true } : x))); toast('Marked as resolved') }}>Resolve</button>

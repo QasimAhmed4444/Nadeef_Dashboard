@@ -434,3 +434,50 @@ p { margin: 0; }
 .lux-quick a { border-bottom-color: #EEF0F3; }
 .lux-quote { background: linear-gradient(180deg, #F5F6F8, #ECEFF3); }
 .lux-quote p { color: #2F3B4C; }
+
+/* ---- enhance pass: smaller KPI, live chip, rank deltas, heatmap ---- */
+.lux-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lux-live { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 999px; background: #ECFDF3; color: #067647; font-size: 12px; font-weight: 600; border: 1px solid #D1FADF; }
+.lux-live i { width: 7px; height: 7px; border-radius: 50%; background: #12B76A; box-shadow: 0 0 0 0 rgba(18,183,106,.5); animation: luxPulse 1.8s infinite; }
+@keyframes luxPulse { 0% { box-shadow: 0 0 0 0 rgba(18,183,106,.5); } 70% { box-shadow: 0 0 0 7px rgba(18,183,106,0); } 100% { box-shadow: 0 0 0 0 rgba(18,183,106,0); } }
+
+.lux-kpis { gap: 10px; }
+.lux-kpi, .lux-kpi.dark { padding: 10px 12px; border-radius: 10px; }
+.lux-kpi-top { gap: 7px; margin-bottom: 4px; }
+.lux-kpi-icon, .lux-kpi.dark .lux-kpi-icon { width: 22px; height: 22px; border-radius: 6px; }
+.lux-kpi-label, .lux-kpi.dark .lux-kpi-label { font-size: 12px; }
+.lux-kpi-value { font-size: 18px; letter-spacing: -0.01em; }
+
+.lux-rank-row { grid-template-columns: 20px minmax(110px, 34%) 1fr 64px !important; }
+.lux-rank-no { width: 20px; height: 20px; border-radius: 6px; background: #F2F4F7; color: #475467; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.lux-rank-row:nth-child(1) .lux-rank-no { background: #13325F; color: #fff; }
+.lux-rank-val { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.lux-rank-val em { font-style: normal; font-size: 11px; font-weight: 600; }
+.lux-rank-val em.up { color: #067647; } .lux-rank-val em.down { color: #B42318; }
+
+.lux-insight { margin: 6px 0 0; padding: 9px 12px; border-radius: 10px; background: #F5F6F8; color: #475467; font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+.lux-insight svg { color: #C9A45C; flex: none; }
+.lux-insight b { color: #14213D; }
+
+.lux-heat { position: relative; }
+.lux-heat-grid { display: grid; gap: 4px; align-items: center; }
+.lux-heat-day { font-size: 12px; color: #667085; white-space: nowrap; }
+.lux-heat-cell { height: 18px; border-radius: 5px; transition: transform .12s; cursor: default; }
+.lux-heat-cell:hover { transform: scale(1.12); outline: 2px solid #fff; box-shadow: 0 0 0 3px #13325F; }
+.lux-heat-cell.empty { background: repeating-linear-gradient(135deg, #F2F4F7 0 4px, #fff 4px 8px); }
+.lux-heat-hour { font-size: 11px; color: #98A2B3; text-align: center; padding-top: 2px; }
+.lux-heat-key { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #667085; }
+.lux-heat-key i { width: 14px; height: 10px; border-radius: 3px; }
+.lux-heat-key span { margin: 0 4px; }
+.lux-heat-tip { position: absolute; transform: translate(-50%, calc(-100% - 8px)); background: #14213D; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 16px rgba(16,24,40,.2); display: flex; flex-direction: column; }
+.lux-heat-tip em { font-style: normal; opacity: .7; font-size: 11px; }
+.lux-sub { color: #98A2B3; font-weight: 500; }
+
+.lux-new { margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #FEF3F2; color: #B42318; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; }
+.lux-cam { display: inline-flex; align-items: center; gap: 6px; color: #344054; }
+.lux-cam svg { color: #98A2B3; }
+.lux-br { display: inline-flex; align-items: center; gap: 9px; }
+.lux-av { width: 26px; height: 26px; border-radius: 7px; background: #EEF2F8; color: #13325F; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.lux-conf { display: flex; flex-direction: column; line-height: 1.2; }
+.lux-conf em { font-style: normal; font-size: 11px; color: #98A2B3; }
+.lux-table tbody tr:hover td { background: #FAFBFC; }
