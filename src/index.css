@@ -379,3 +379,32 @@ p { margin: 0; }
 .lux-kpi-foot { margin: 6px 0 0; font-size: 12px; }
 .lux-kpi-foot em, .lux-kpi.dark .lux-kpi-foot em { color: rgba(255,255,255,.65); }
 .lux-kpi .lux-change.up { color: #86EFAC; } .lux-kpi .lux-change.down { color: #FDA4AF; }
+
+/* compact, calmer scale */
+.main { padding: 22px 28px 40px; }
+.lux { gap: 16px; }
+.lux-head { gap: 14px; padding: 0; }
+.lux-head h1 { font-size: clamp(24px, 2vw, 30px); font-weight: 700; }
+.lux-lead { font-size: 14px; color: #6B7280; }
+.lux-sel { height: 38px; padding: 0 12px; border-radius: 10px; font-size: 13px; box-shadow: none; }
+.lux-sel select { font-size: 13px; }
+.lux-filters { gap: 8px; }
+.lux-kpis { gap: 12px; }
+.lux-kpi, .lux-kpi.dark { padding: 14px 16px; border-radius: 12px; background: #13325F; box-shadow: none; gap: 0; }
+.lux-kpi::after { display: none; }
+.lux-kpi.link:hover { transform: none; box-shadow: 0 4px 12px rgba(19,50,95,.2); }
+.lux-kpi-top { display: flex; align-items: center; gap: 8px; }
+.lux-kpi-icon, .lux-kpi.dark .lux-kpi-icon { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,.12); align-items: center; justify-content: center; margin-bottom: 10px; }
+.lux-kpi-label, .lux-kpi.dark .lux-kpi-label { font-size: 13px; font-weight: 500; opacity: .85; }
+.lux-kpi-value { font-size: 22px; font-weight: 700; margin-top: 2px; }
+.lux-kpi-foot { margin-top: 4px; font-size: 11.5px; }
+.lux-change { font-size: 11.5px; }
+.lux-card { padding: 16px 18px; border-radius: 12px; gap: 10px; }
+.lux-card-head h2 { font-size: 15px; }
+.lux-pills button { padding: 5px 10px; font-size: 12px; }
+.lux-sub { font-size: 12px; }
+.lux-table th { font-size: 11.5px; padding: 8px 10px; }
+.lux-table td { padding: 9px 10px; font-size: 13px; }
+.lux-actions a, .lux-actions button { height: 28px; padding: 0 10px; font-size: 12px; }
+.lux-quote p { font-size: 17px; }
+.nav-link { min-height: 40px; padding: 8px 12px; font-size: 13.5px; }

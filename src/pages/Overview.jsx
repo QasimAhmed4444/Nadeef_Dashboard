@@ -141,7 +141,7 @@ export default function Overview() {
         {cards.map((c) => {
           const body = (
             <>
-              <span className="lux-kpi-icon"><Ico d={c.icon} size={30} w={1.6} /></span>
+              <span className="lux-kpi-icon"><Ico d={c.icon} size={18} w={1.8} /></span>
               <span className="lux-kpi-label">{c.label}</span>
               <span className="lux-kpi-value">{c.value}</span>
               <span className="lux-kpi-foot">{c.change}<em>{c.note || VS[period]}</em></span>
@@ -163,7 +163,7 @@ export default function Overview() {
             </div>
           </div>
           <p className="lux-sub">Average {avg.toFixed(1)}% · target {TARGET}% · {scope}</p>
-          <TrendChart data={series} valueKey="v" color={metricColor} label="Compliance" target={TARGET} height={250} />
+          <TrendChart data={series} valueKey="v" color={metricColor} label="Compliance" target={TARGET} height={220} />
         </section>
 
         <section className="lux-card">
