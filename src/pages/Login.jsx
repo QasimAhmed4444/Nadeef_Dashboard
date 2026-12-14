@@ -2,27 +2,6 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useStore } from '../data/store.jsx'
 import { DEMO_LOGIN } from '../data/seed.js'
-import { Logo } from '../components/ui.jsx'
-
-// Put the client's logo at public/client-logo.png to show it in the yellow panel.
-function ClientLogo() {
-  const [missing, setMissing] = useState(false)
-  if (missing) {
-    return (
-      <div className="client-logo fallback">
-        <Logo light />
-        <span>Nadeef</span>
-      </div>
-    )
-  }
-  return <img className="client-logo" src="./client-logo.png" alt="Karak Express" onError={() => setMissing(true)} />
-}
-
-const FEATURES = [
-  ['Gloves', <path key="g" d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5a1.5 1.5 0 0 1 3 0v8M17 9.5a1.5 1.5 0 0 1 3 0V14a8 8 0 0 1-8 8h-1a7 7 0 0 1-5.6-2.8L2.6 15.5a1.6 1.6 0 0 1 2.4-2.1L8 16" />],
-  ['Mask', <path key="m" d="M3 8c3-2 6-3 9-3s6 1 9 3v4c0 4-4 7-9 7s-9-3-9-7zM3 10H1.5M21 10h1.5M7 10h10M7 13.5h10" />],
-  ['Hairnet', <path key="h" d="M4 17a8 8 0 0 1 16 0v1H4zM8 18v-4a4 4 0 0 1 8 0v4M4 14l16 0M6 10l12 0M12 9v9" />],
-]
 
 export default function Login() {
   const { user, login } = useStore()
@@ -41,26 +20,14 @@ export default function Login() {
 
   return (
     <div className="auth3">
-      <section className="showcase" aria-label="What Nadeef does">
-        <div className="yellow">
-          <ClientLogo />
-          <h1>Our kitchen cameras, now checking every glove, mask and hairnet.</h1>
-          <ul className="feat">
-            {FEATURES.map(([label, icon]) => (
-              <li key={label}>
-                <span>{label}</span>
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="showcase" aria-label="Kitchen camera view">
         <div className="photo">
           <img src="./kitchen-cctv.jpg" alt="CCTV view of a restaurant cooking line. Each cook has a green box with the share of time their gloves, mask and hairnet were worn, between 94% and 100%." />
         </div>
       </section>
 
       <section className="login-col">
-        <div className="brand big">Nadeef</div>
+        <div className="brand big">Vertexa AI</div>
         <form onSubmit={submit} noValidate className="login-card">
           <div className="form-head">
             <h2>Welcome back</h2>
