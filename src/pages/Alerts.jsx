@@ -109,12 +109,6 @@ export default function Alerts() {
           <select value={period} onChange={(e) => setPeriod(e.target.value)} aria-label="Period">{PERIODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
       </div>
 
-      <section className="al-kpis">
-        {kpis.map(([l, v, sub, tone]) => (
-          <div key={l} className={'al-kpi ' + tone}><span>{l}</span><b>{v}</b><em>{sub}</em></div>
-        ))}
-      </section>
-
       <div className="al-main">
         <section className="al-card">
           <div className="al-tabs" role="tablist">
