@@ -122,7 +122,6 @@ export default function Overview() {
     { key: 'glove', label: 'Gloves', icon: ICONS.glove, value: pct1(d.now.gear.glove), change: <Change now={d.now.gear.glove} before={d.before.gear.glove} goodWhenUp unit=" pts" />, spark: d.series.map((x) => x.glove) },
     { key: 'mask', label: 'Masks', icon: ICONS.mask, value: pct1(d.now.gear.mask), change: <Change now={d.now.gear.mask} before={d.before.gear.mask} goodWhenUp unit=" pts" />, spark: d.series.map((x) => x.mask) },
     { key: 'hair', label: 'Hair covers', icon: ICONS.hair, value: pct1(d.now.gear.hair), change: <Change now={d.now.gear.hair} before={d.before.gear.hair} goodWhenUp unit=" pts" />, spark: d.series.map((x) => x.hair) },
-    { key: 'problems', label: 'Problems', icon: ICONS.problems, value: d.now.problems.toLocaleString(), change: <Change now={d.now.problems} before={d.before.problems} />, spark: d.series.map((x) => x.problems), to: '/problems' },
     { key: 'alerts', label: 'Open alerts', icon: ICONS.bell, value: openAlerts.length, note: `${review.length} waiting for review`, spark: d.series.map((x) => x.problems), onClick: () => setTab('alerts') },
   ]
 
@@ -173,8 +172,8 @@ export default function Overview() {
         {cards.map((c) => {
           const body = (
             <>
-              <span className="lux-kpi-top"><span className="lux-kpi-icon"><Ico d={c.icon} size={14} w={1.9} /></span><span className="lux-kpi-label">{c.label}</span></span>
-              <span className="lux-kpi-row"><span className="lux-kpi-value">{c.value}</span><Sparkline values={c.spark} color="rgba(255,255,255,.9)" width={56} height={22} /></span>
+              <span className="lux-kpi-top"><span className={'lux-kpi-icon k-' + c.key}><Ico d={c.icon} size={16} w={1.9} /></span><span className="lux-kpi-label">{c.label}</span></span>
+              <span className="lux-kpi-row"><span className="lux-kpi-value">{c.value}</span><Sparkline values={c.spark} color="rgba(255,255,255,.9)" width={64} height={26} /></span>
             </>
           )
           const cls = 'lux-kpi'
@@ -207,7 +206,7 @@ export default function Overview() {
         </section>
 
         <section className="lux-card">
-          <div className="lux-card-head"><h2>Problems by type</h2></div>
+          <div className="lux-card-head"><h2>Problems by type</h2><span className="lux-scope">{scope} · {p.label}</span></div>
           <div className="lux-donut">
             <Donut parts={typeParts} centerLabel="Total problems" size={150} thickness={22} />
             <ul>

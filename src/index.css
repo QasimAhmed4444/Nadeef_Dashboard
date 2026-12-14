@@ -952,7 +952,7 @@ p { margin: 0; }
 /* alerts page */
 .al { display: flex; flex-direction: column; gap: 12px; color: #14213D; }
 .al-filters { display: flex; gap: 8px; flex-wrap: wrap; }
-.al-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.al-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .al-kpi { background: #13325F; color: #fff; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 1px; min-width: 0; position: relative; overflow: hidden; }
 .al-kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
 .al-kpi.red::before { background: #F04438; } .al-kpi.amber::before { background: #FDB022; } .al-kpi.green::before { background: #32D583; } .al-kpi.navy::before { background: #84ADFF; }
@@ -986,3 +986,39 @@ p { margin: 0; }
 @media (max-width: 1100px) { .al-main { grid-template-columns: 1fr; } .al-kpis { grid-template-columns: repeat(3, 1fr); } .al-detail { position: static; } }
 @media (max-width: 640px) { .al-kpis { grid-template-columns: repeat(2, 1fr); } }
 .lv-side .lv-clip { height: 150px; }
+
+/* sidebar: tight, bigger logo, profile menu */
+.sidebar { gap: 12px; padding: 16px 12px; }
+.brand { padding: 2px 6px 6px; }
+.brand-logo { width: 168px; }
+.sidebar .nav-link { min-height: 38px; padding: 7px 10px; }
+.pf { position: relative; margin-top: auto; border-top: 1px solid #EEF0F3; padding-top: 10px; }
+.pf-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; text-align: left; color: #14213D; }
+.pf-btn:hover, .pf-btn.on { background: #F5F6F8; }
+.pf-btn svg:last-child { color: #98A2B3; flex: none; transition: transform .15s; }
+.pf-btn.on svg:last-child { transform: rotate(180deg); }
+.pf-tx { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.3; }
+.pf-tx b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-tx em { font-style: normal; font-size: 11.5px; color: #667085; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-menu { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); background: #fff; border: 1px solid #E4E7EC; border-radius: 12px; box-shadow: 0 12px 28px rgba(16,24,40,.14); padding: 6px; display: flex; flex-direction: column; gap: 2px; z-index: 40; }
+.pf-menu button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; background: transparent; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #344054; cursor: pointer; text-align: left; }
+.pf-menu button:hover { background: #F5F6F8; color: #14213D; }
+.pf-menu button.out { color: #B42318; border-top: 1px solid #F2F4F7; border-radius: 0 0 8px 8px; margin-top: 2px; }
+.pf-menu button.out:hover { background: #FEF3F2; }
+
+/* dashboard KPI: 5 cards, a bit larger, premium */
+.lux-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 12px; }
+@media (max-width: 1180px) { .lux-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 640px) { .lux-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.lux-kpi, .lux-kpi.dark { padding: 14px 16px; border-radius: 12px; background: linear-gradient(150deg, #17396B 0%, #102B54 100%); box-shadow: 0 6px 16px rgba(16,43,84,.16); }
+.lux-kpi-top { gap: 9px; margin-bottom: 8px; }
+.lux-kpi-icon, .lux-kpi.dark .lux-kpi-icon { width: 28px; height: 28px; border-radius: 8px; }
+.lux-kpi-icon.k-compliance { background: rgba(132,173,255,.22); color: #B2CCFF; }
+.lux-kpi-icon.k-glove { background: rgba(50,213,131,.2); color: #A6F4C5; }
+.lux-kpi-icon.k-mask { background: rgba(189,180,254,.22); color: #D9D6FE; }
+.lux-kpi-icon.k-hair { background: rgba(125,214,255,.2); color: #B9E6FE; }
+.lux-kpi-icon.k-alerts { background: rgba(253,162,155,.22); color: #FECDCA; }
+.lux-kpi-label, .lux-kpi.dark .lux-kpi-label { font-size: 13.5px; }
+.lux-kpi-value { font-size: 24px; font-weight: 700; }
+.lux-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.lux-scope { font-size: 11.5px; color: #667085; background: #F2F4F7; padding: 2px 8px; border-radius: 999px; }

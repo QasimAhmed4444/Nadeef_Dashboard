@@ -74,7 +74,6 @@ export default function Alerts() {
     ['Open', scoped.filter((a) => a.status === 'Open').length, 'need action', 'red'],
     ['High risk', high, 'no glove or mask', 'amber'],
     ['Resolved', scoped.filter((a) => a.status === 'Resolved').length, `of ${scoped.length} alerts`, 'green'],
-    ['Avg response', resolved.length ? mins(avgResp) : '—', 'to resolve', 'navy'],
     ['Most alerts', top ? top.name : '—', top ? `${byBranch[0][1]} alerts` : '', 'navy'],
   ]
 

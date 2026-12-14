@@ -72,10 +72,10 @@ export const ROWS = (() => {
 const pct = (miss, obs) => (obs ? Math.max(0, Math.min(100, 100 - (miss / obs) * 100)) : 100)
 function events(miss) {
   return {
-    noGlove: Math.round(miss.glove / 12),
-    maskWrong: Math.round((miss.mask * 0.65) / 12),
-    noMask: Math.round((miss.mask * 0.35) / 12),
-    noHairnet: Math.round(miss.hair / 12),
+    noGlove: Math.round(miss.glove / 1000),
+    maskWrong: Math.round((miss.mask * 0.65) / 1000),
+    noMask: Math.round((miss.mask * 0.35) / 1000),
+    noHairnet: Math.round(miss.hair / 1000),
   }
 }
 

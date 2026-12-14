@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useStore } from '../data/store.jsx'
 import { Icon, Modal } from '../components/ui.jsx'
 import { CITIES, BRANCHES } from '../data/analytics.js'
@@ -96,7 +97,8 @@ function BranchPicker({ value, onChange }) {
 
 export default function Settings() {
   const { profile, setProfile, setUser, managers, setManagers, changeOwnPassword, toast } = useStore()
-  const [tab, setTab] = useState('managers')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState(params.get('tab') === 'profile' ? 'profile' : 'managers')
   const [me, setMe] = useState(profile)
   const [pw, setPw] = useState({ cur: '', next: '', again: '' })
   const [pwErr, setPwErr] = useState('')

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useStore } from '../data/store.jsx'
 import { Icon, Logo } from './ui.jsx'
@@ -8,11 +9,21 @@ const items = [
   ['live', 'Live Cameras', '/videos'],
   ['bell', 'Alerts', '/alerts'],
   ['admin', 'Admin', '/admin'],
+  ['settings', 'Settings', '/settings'],
 ]
 
 export default function Layout() {
   const { user, logout, review, toast, profile } = useStore()
   const nav = useNavigate()
+  const [menu, setMenu] = useState(false)
+  const pfRef = useRef(null)
+  useEffect(() => {
+    if (!menu) return
+    const close = (e) => { if (pfRef.current && !pfRef.current.contains(e.target)) setMenu(false) }
+    const esc = (e) => e.key === 'Escape' && setMenu(false)
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
+  }, [menu])
   return (
     <div className="app">
       <nav className="sidebar" aria-label="Main">
@@ -25,16 +36,19 @@ export default function Layout() {
             </NavLink>
           ))}
         </div>
-        <div className="nav-bottom">
-          <NavLink to="/settings" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}><Icon name="settings" /><span style={{ flex: 1 }}>Settings</span></NavLink>
-          <button className="nav-link nav-out" onClick={() => { logout(); nav('/login') }}><Icon name="logout" /><span style={{ flex: 1 }}>Log out</span></button>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 8px 0', borderTop: '1px solid var(--line-2)' }}>
-          <Avatar seed="admin-self" photo={profile.photo} size={34} alt={profile.name} />
-          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-            <NavLink to="/settings" className="t14 ellipsis" style={{ fontWeight: 600, color: 'inherit', textDecoration: 'none' }}>{user?.name}</NavLink>
-            <span className="t12 muted ellipsis">{user?.email}</span>
-          </div>
+        <div className="pf" ref={pfRef}>
+          {menu && (
+            <div className="pf-menu" role="menu">
+              <button role="menuitem" onClick={() => { setMenu(false); nav('/settings?tab=profile') }}><Icon name="user" size={16} />My profile</button>
+              <button role="menuitem" onClick={() => { setMenu(false); nav('/settings') }}><Icon name="settings" size={16} />Settings</button>
+              <button role="menuitem" className="out" onClick={() => { setMenu(false); logout(); nav('/login') }}><Icon name="logout" size={16} />Log out</button>
+            </div>
+          )}
+          <button className={'pf-btn' + (menu ? ' on' : '')} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+            <Avatar seed="admin-self" photo={profile.photo} size={34} alt={profile.name} />
+            <span className="pf-tx"><b>{user?.name}</b><em>{user?.email}</em></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M7 15l5-5l5 5" /></svg>
+          </button>
         </div>
       </nav>
       <main className="main"><Outlet /></main>
