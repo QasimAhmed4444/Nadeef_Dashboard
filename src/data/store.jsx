@@ -1,8 +1,11 @@
+import { CITIES } from './analytics.js'
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { seedVideos, seedProblems, seedReview, seedCompanies, seedAdmins, DEMO_LOGIN } from './seed.js'
 
 const Store = createContext(null)
 
+
+const AREAS = ['Prep line', 'Cold prep', 'Cooking line', 'Front prep', 'Grill station', 'Pass counter']
 
 export function StoreProvider({ children }) {
   const [user, setUser] = useState(null) // always start on the login page
@@ -34,13 +37,21 @@ export function StoreProvider({ children }) {
   }, [])
 
   const [adminPass, setAdminPass] = useState(DEMO_LOGIN.password)
-  const [profile, setProfile] = useState({ name: 'Demo Admin', email: DEMO_LOGIN.email, phone: '+966 50 000 0000', role: 'Super admin' })
+  const [profile, setProfile] = useState({ photo: null, name: 'Qasim Ahmed', email: DEMO_LOGIN.email, phone: '+966 50 000 0000', role: 'Super admin' })
   const [managers, setManagers] = useState([
-    { id: 'm1', name: 'Faisal Al-Harbi', email: 'faisal.manager@example.com', phone: '+966 55 111 2201', branches: ['md-taiba', 'md-taqwa'], status: 'Active', last: 'Today, 9:12 AM' },
-    { id: 'm2', name: 'Omar Siddiqui', email: 'omar.manager@example.com', phone: '+966 55 111 2202', branches: ['md-rowdah'], status: 'Active', last: 'Yesterday, 6:40 PM' },
-    { id: 'm3', name: 'Yousef Qahtani', email: 'yousef.manager@example.com', phone: '+966 55 111 2203', branches: ['mk-hira', 'mk-noor'], status: 'Active', last: 'Dec 11, 2:05 PM' },
-    { id: 'm4', name: 'Bilal Rahman', email: 'bilal.manager@example.com', phone: '+966 55 111 2204', branches: ['md-ghamama', 'md-badaah'], status: 'Invited', last: 'Never' },
+    { id: 'm1', name: 'Faisal Al-Harbi', email: 'faisal.manager@example.com', phone: '+966 55 111 2201', branches: ['md-taiba', 'md-taqwa'], status: 'Active', lastAt: Date.now() - 47 * 60000 },
+    { id: 'm2', name: 'Omar Siddiqui', email: 'omar.manager@example.com', phone: '+966 55 111 2202', branches: ['md-rowdah'], status: 'Active', lastAt: Date.now() - 20 * 3600000 },
+    { id: 'm3', name: 'Yousef Qahtani', email: 'yousef.manager@example.com', phone: '+966 55 111 2203', branches: ['mk-hira', 'mk-noor'], status: 'Active', lastAt: Date.now() - 3 * 86400000 - 5 * 3600000 },
+    { id: 'm4', name: 'Bilal Rahman', email: 'bilal.manager@example.com', phone: '+966 55 111 2204', branches: ['md-ghamama', 'md-badaah'], status: 'Invited', lastAt: null },
   ])
+  // Branches and cameras the admin manages (starts from the real Karak branch list).
+  const [sites, setSites] = useState(() => CITIES.map((c) => ({
+    id: c.id, name: c.name,
+    branches: c.branches.map((b, bi) => ({
+      id: b.id, name: b.name,
+      cameras: Array.from({ length: b.cameras }, (_, i) => ({ id: b.id + '-c' + (i + 1), name: 'Camera ' + (i + 1), area: AREAS[(bi * 2 + i) % AREAS.length], online: !(bi === 2 && i === 4) })),
+    })),
+  })))
   const changeOwnPassword = (current, next) => {
     if (current !== adminPass) return 'Your current password is not right.'
     setAdminPass(next)
@@ -67,7 +78,7 @@ export function StoreProvider({ children }) {
   const resetReview = () => { setReview(seedReview); setReviewed(0) }
 
   const value = {
-    user, setUser, login, logout, toasts, toast, profile, setProfile, managers, setManagers, changeOwnPassword,
+    user, setUser, sites, setSites, login, logout, toasts, toast, profile, setProfile, managers, setManagers, changeOwnPassword,
     videos, addVideo, deleteVideo, retryVideo,
     problems, setProblemStatus,
     review, reviewed, answerReview, resetReview,

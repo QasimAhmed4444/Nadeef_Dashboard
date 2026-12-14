@@ -1,148 +1,185 @@
 import { useState } from 'react'
 import { useStore } from '../data/store.jsx'
-import { Icon, Modal, StatusChip } from '../components/ui.jsx'
+import { Icon, Modal } from '../components/ui.jsx'
+import Avatar from '../components/Avatar.jsx'
+import { IMG, VIEWS, VIEW_ORDER } from '../data/kitchen.js'
 
-function Section({ title, sub, action, children }) {
+const AREAS = ['Prep line', 'Cold prep', 'Cooking line', 'Front prep', 'Grill station', 'Pass counter', 'Wash area', 'Store room']
+
+// Small still of the kitchen for a camera card.
+function CamThumb({ index, off }) {
+  const v = VIEWS[VIEW_ORDER[index % VIEW_ORDER.length]]
+  const [x, y, w, h] = v.box
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div className="between" style={{ alignItems: 'flex-end' }}>
-        <div><h2 style={{ fontSize: 19 }}>{title}</h2><p className="t14 muted" style={{ marginTop: 4 }}>{sub}</p></div>
-        {action}
-      </div>
-      <div className="card flush"><div className="tbl-wrap">{children}</div></div>
-    </section>
+    <svg className={'ad-thumb' + (off ? ' off' : '')} viewBox={`${x} ${y} ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <image href={IMG.src} width={IMG.w} height={IMG.h} />
+    </svg>
   )
 }
 
 export default function Admin() {
-  const { companies, setCompanies, admins, setAdmins, toast } = useStore()
-  const [openId, setOpenId] = useState(companies[0]?.id)
-  const [dialog, setDialog] = useState(null) // {kind, data}
+  const { sites, setSites, managers, admins, setAdmins, profile, toast } = useStore()
+  const [cityF, setCityF] = useState('all')
+  const [q, setQ] = useState('')
+  const [selId, setSelId] = useState(sites[0]?.branches[0]?.id)
+  const [dialog, setDialog] = useState(null)
   const [form, setForm] = useState({})
-  const company = companies.find((c) => c.id === openId)
 
-  const updateCompany = (fn) => setCompanies((cs) => cs.map((c) => (c.id === openId ? fn(c) : c)))
+  const allBranches = sites.flatMap((c) => c.branches.map((b) => ({ ...b, cityId: c.id, cityName: c.name })))
+  const sel = allBranches.find((b) => b.id === selId) || allBranches[0]
+  const shown = allBranches.filter((b) => (cityF === 'all' || b.cityId === cityF) && `${b.name} ${b.cityName}`.toLowerCase().includes(q.toLowerCase()))
+  const camCount = allBranches.reduce((s, b) => s + b.cameras.length, 0)
+  const offline = allBranches.reduce((s, b) => s + b.cameras.filter((c) => !c.online).length, 0)
+  const managersOf = (id) => managers.filter((m) => m.branches.includes(id))
+
+  const editBranch = (id, fn) => setSites((ss) => ss.map((c) => ({ ...c, branches: c.branches.map((b) => (b.id === id ? fn(b) : b)) })))
   const open = (kind, init = {}) => { setForm(init); setDialog(kind) }
   const close = () => setDialog(null)
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const save = (e) => {
     e.preventDefault()
-    if (dialog === 'company') {
-      const id = 'c' + Date.now()
-      setCompanies((cs) => [...cs, { id, name: form.name, branches: [], users: [] }]); setOpenId(id); toast('Company added')
-    } else if (dialog === 'camera') {
-      updateCompany((c) => {
-        const branches = c.branches.some((b) => b.name === form.branch)
-          ? c.branches.map((b) => (b.name === form.branch ? { ...b, cameras: [...b.cameras, { name: form.name, area: form.area }] } : b))
-          : [...c.branches, { name: form.branch, cameras: [{ name: form.name, area: form.area }] }]
-        return { ...c, branches }
-      }); toast('Camera added')
-    } else if (dialog === 'editCamera') {
-      updateCompany((c) => ({ ...c, branches: c.branches.map((b) => (b.name === form.branch ? { ...b, cameras: b.cameras.map((cam) => (cam.name === form.orig ? { name: form.name, area: form.area } : cam)) } : b)) })); toast('Camera saved')
-    } else if (dialog === 'user') {
-      updateCompany((c) => ({ ...c, users: [...c.users, { email: form.email, role: form.role || 'Manager', status: 'Invited' }] })); toast('Invite sent to ' + form.email)
+    if (dialog === 'addBranch') {
+      const id = 'b' + Date.now()
+      setSites((ss) => ss.map((c) => (c.id === form.city ? { ...c, branches: [...c.branches, { id, name: form.name, cameras: [] }] } : c)))
+      setSelId(id); toast(`${form.name} added`)
+    } else if (dialog === 'renameBranch') {
+      editBranch(sel.id, (b) => ({ ...b, name: form.name })); toast('Branch renamed')
+    } else if (dialog === 'addCam') {
+      editBranch(sel.id, (b) => ({ ...b, cameras: [...b.cameras, { id: sel.id + '-c' + Date.now(), name: form.name, area: form.area, online: true }] })); toast('Camera added')
+    } else if (dialog === 'editCam') {
+      editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.map((c) => (c.id === form.id ? { ...c, name: form.name, area: form.area } : c)) })); toast('Camera saved')
     } else if (dialog === 'admin') {
-      setAdmins((a) => [...a, { email: form.email, status: 'Active' }]); toast('Administrator added')
+      setAdmins((a) => [...a, { email: form.email, name: form.name, status: 'Active' }]); toast('Administrator added')
     }
     close()
   }
 
-  const cams = company ? company.branches.flatMap((b) => b.cameras.map((c) => ({ ...c, branch: b.name }))) : []
-  const activeUsers = (c) => c.users.filter((u) => u.status === 'Active').length
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-      <header><h1>Admin</h1><p className="sub muted" style={{ marginTop: 6 }}>Companies, their branches and cameras, and who can sign in. Each company only sees its own videos. All data stays on the server in Riyadh.</p></header>
+    <div className="ad">
+      <header className="vd-head">
+        <div><h1>Admin</h1><p>Karak Express branches, their cameras, and who runs this dashboard.</p></div>
+        <button className="btn primary" onClick={() => open('addBranch', { name: '', city: sites[0].id })}><Icon name="plus" size={16} />Add branch</button>
+      </header>
 
-      <Section title="Companies" sub="Click a company to manage its branches, cameras and users." action={<button className="btn primary sm" onClick={() => open('company')}><Icon name="plus" size={16} />Add company</button>}>
-        <table className="tbl" style={{ minWidth: 600 }}>
-          <thead><tr><th style={{ width: '40%' }}>Company</th><th className="right" style={{ width: '15%' }}>Branches</th><th className="right" style={{ width: '15%' }}>Cameras</th><th className="right" style={{ width: '15%' }}>Active users</th><th style={{ width: '15%' }}></th></tr></thead>
-          <tbody>
-            {companies.map((c) => (
-              <tr key={c.id} className={'clickable' + (c.id === openId ? ' sel' : '')} onClick={() => setOpenId(c.id)}>
-                <th scope="row">{c.name}{c.id === openId && <span className="t12" style={{ color: 'var(--green)', fontWeight: 500 }}> · open below</span>}</th>
-                <td className="right">{c.branches.length}</td>
-                <td className="right">{c.branches.reduce((s, b) => s + b.cameras.length, 0)}</td>
-                <td className="right">{activeUsers(c)}</td>
-                <td className="right"><Icon name="chevron" size={16} style={{ color: 'var(--muted)' }} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Section>
+      <div className="ad-stats">
+        {[['Cities', sites.length], ['Branches', allBranches.length], ['Cameras', camCount], ['Offline', offline]].map(([l, v]) => (
+          <div key={l} className={'ad-stat' + (l === 'Offline' && v ? ' warn' : '')}><span>{l}</span><b>{v}</b></div>
+        ))}
+      </div>
 
-      {company && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, borderLeft: '3px solid var(--green)', paddingLeft: 20 }}>
-          <span className="section-label" style={{ color: 'var(--green)', fontWeight: 600 }}>{company.name}</span>
-          <Section title="Branches and cameras" sub="Kitchen areas will let you set rules by place later, such as gloves at the prep table." action={<button className="btn sm" onClick={() => open('camera', { branch: company.branches[0]?.name || '', name: '', area: '' })}><Icon name="plus" size={16} />Add camera</button>}>
-            <table className="tbl" style={{ minWidth: 600 }}>
-              <thead><tr><th style={{ width: '22%' }}>Branch</th><th style={{ width: '22%' }}>Camera</th><th style={{ width: '22%' }}>Kitchen area</th><th style={{ width: '18%' }}>Live feed</th><th style={{ width: '16%' }}></th></tr></thead>
-              <tbody>
-                {cams.length === 0 && <tr><td colSpan={5} className="muted" style={{ textAlign: 'center', padding: 24 }}>No cameras yet. Add the first one.</td></tr>}
-                {cams.map((c) => (
-                  <tr key={c.branch + c.name}>
-                    <th scope="row">{c.branch}</th><td>{c.name}</td><td className="muted">{c.area || '—'}</td><td><StatusChip status="Uploads only" /></td>
-                    <td className="right"><button className="link-btn" onClick={() => open('editCamera', { branch: c.branch, orig: c.name, name: c.name, area: c.area })}>Edit</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Section>
-          <Section title="Users" sub="People at this company who can sign in and see its videos." action={<button className="btn sm" onClick={() => open('user', { email: '', role: 'Manager' })}><Icon name="plus" size={16} />Invite user</button>}>
-            <table className="tbl" style={{ minWidth: 600 }}>
-              <thead><tr><th style={{ width: '40%' }}>Email</th><th style={{ width: '20%' }}>Role</th><th style={{ width: '15%' }}>Status</th><th style={{ width: '25%' }}></th></tr></thead>
-              <tbody>
-                {company.users.length === 0 && <tr><td colSpan={4} className="muted" style={{ textAlign: 'center', padding: 24 }}>No users yet.</td></tr>}
-                {company.users.map((u) => (
-                  <tr key={u.email}>
-                    <th scope="row" style={{ fontWeight: 500 }}>{u.email}</th><td>{u.role}</td><td><StatusChip status={u.status} /></td>
-                    <td className="right">
-                      {u.status === 'Invited' && <button className="link-btn" onClick={() => toast('Invite sent again')}>Resend invite</button>}
-                      <button className="link-btn" onClick={() => { updateCompany((c) => ({ ...c, users: c.users.filter((x) => x.email !== u.email) })); toast('User removed') }}>Remove</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Section>
-        </div>
-      )}
+      <div className="ad-main">
+        <section className="ad-card ad-list">
+          <div className="ad-pills">
+            {[['all', 'All'], ...sites.map((c) => [c.id, c.name])].map(([k, l]) => <button key={k} className={cityF === k ? 'on' : ''} onClick={() => setCityF(k)}>{l}</button>)}
+          </div>
+          <label className="lv-search"><Icon name="search" size={14} /><input placeholder="Search branch" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+          <ul>
+            {shown.map((b) => {
+              const ms = managersOf(b.id)
+              const off = b.cameras.filter((c) => !c.online).length
+              return (
+                <li key={b.id}>
+                  <button className={b.id === sel?.id ? 'on' : ''} onClick={() => setSelId(b.id)}>
+                    <span className="ad-mark">{b.name.replace(/[^A-Za-z ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
+                    <span className="ad-bt"><b>{b.name}</b><em>{b.cityName} · {b.cameras.length} cameras{off ? <i> · {off} offline</i> : null}</em></span>
+                    <span className="ad-stack">{ms.slice(0, 2).map((m) => <Avatar key={m.id} seed={m.id + m.name} photo={m.photo} size={22} alt={m.name} />)}</span>
+                  </button>
+                </li>
+              )
+            })}
+            {shown.length === 0 && <li className="lv-empty" style={{ padding: 12 }}>No branch matches.</li>}
+          </ul>
+        </section>
 
-      <Section title="Administrators" sub="Administrators see every company and manage this area." action={<button className="btn sm" onClick={() => open('admin', { email: '' })}><Icon name="plus" size={16} />Add administrator</button>}>
-        <table className="tbl" style={{ minWidth: 560 }}>
-          <thead><tr><th style={{ width: '45%' }}>Email</th><th style={{ width: '20%' }}>Status</th><th style={{ width: '35%' }}></th></tr></thead>
-          <tbody>
-            {admins.map((a) => (
-              <tr key={a.email}>
-                <th scope="row" style={{ fontWeight: 500 }}>{a.email}{a.you && <span className="t12 muted"> · you</span>}</th>
-                <td><StatusChip status={a.status} /></td>
-                <td className="right">
-                  <button className="link-btn" onClick={() => toast('Password reset link sent to ' + a.email)}>Reset password</button>
-                  {!a.you && <button className="link-btn" onClick={() => { setAdmins((as) => as.map((x) => (x.email === a.email ? { ...x, status: x.status === 'Active' ? 'Disabled' : 'Active' } : x))); toast(a.status === 'Active' ? 'Disabled' : 'Enabled') }}>{a.status === 'Active' ? 'Disable' : 'Enable'}</button>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Section>
-
-      {dialog && (
-        <Modal title={{ company: 'Add company', camera: 'Add camera', editCamera: 'Edit camera', user: 'Invite user', admin: 'Add administrator' }[dialog]} onClose={close}>
-          <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {dialog === 'company' && <label className="stack-field">Company name<input required autoFocus value={form.name || ''} onChange={set('name')} /></label>}
-            {(dialog === 'camera' || dialog === 'editCamera') && <>
-              <label className="stack-field">Branch<input required value={form.branch} onChange={set('branch')} disabled={dialog === 'editCamera'} placeholder="e.g. Taiba Center" /></label>
-              <label className="stack-field">Camera name<input required autoFocus value={form.name} onChange={set('name')} placeholder="e.g. Camera 5" /></label>
-              <label className="stack-field">Kitchen area<input value={form.area} onChange={set('area')} placeholder="e.g. Prep table" /></label>
-            </>}
-            {(dialog === 'user' || dialog === 'admin') && <label className="stack-field">Email<input type="email" required autoFocus value={form.email} onChange={set('email')} /></label>}
-            {dialog === 'user' && <label className="stack-field">Role<select value={form.role} onChange={set('role')}><option>Manager</option><option>Viewer</option></select></label>}
-            <div className="actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" className="btn" onClick={close}>Cancel</button>
-              <button type="submit" className="btn primary">Save</button>
+        {sel && (
+          <section className="ad-card ad-detail">
+            <div className="ad-bhead">
+              <div>
+                <span className="ad-city">{sel.cityName}</span>
+                <h2>{sel.name}</h2>
+                <div className="ad-mgrs">
+                  {managersOf(sel.id).length ? managersOf(sel.id).map((m) => (
+                    <span key={m.id} className="ad-mgr"><Avatar seed={m.id + m.name} photo={m.photo} size={24} alt="" />{m.name}</span>
+                  )) : <span className="ad-none">No manager yet. Add one in Settings.</span>}
+                </div>
+              </div>
+              <div className="ad-acts">
+                <button onClick={() => open('renameBranch', { name: sel.name })}><Icon name="edit" size={14} />Rename</button>
+                <button className="icon" aria-label="Delete branch" title="Delete branch" onClick={() => open('delBranch')}><Icon name="trash" size={14} /></button>
+              </div>
             </div>
+
+            <div className="ad-sub"><h3>Cameras <span>{sel.cameras.length}</span></h3></div>
+            <div className="ad-cams">
+              {sel.cameras.map((c, i) => (
+                <div key={c.id} className={'ad-cam' + (c.online ? '' : ' off')}>
+                  <div className="ad-cam-img">
+                    <CamThumb index={i + allBranches.indexOf(sel) * 2} off={!c.online} />
+                    <span className={'ad-dot ' + (c.online ? 'on' : 'off')}>{c.online ? 'Online' : 'Offline'}</span>
+                  </div>
+                  <div className="ad-cam-body">
+                    <span><b>{c.name}</b><em>{c.area}</em></span>
+                    <div className="ad-cam-acts">
+                      <label className="ad-switch" title={c.online ? 'Turn off' : 'Turn on'}>
+                        <input type="checkbox" checked={c.online} onChange={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.map((x) => (x.id === c.id ? { ...x, online: !x.online } : x)) })); toast(`${c.name} ${c.online ? 'turned off' : 'turned on'}`) }} aria-label={`${c.name} on or off`} />
+                        <span />
+                      </label>
+                      <button aria-label={`Edit ${c.name}`} title="Edit" onClick={() => open('editCam', { ...c })}><Icon name="edit" size={14} /></button>
+                      <button aria-label={`Remove ${c.name}`} title="Remove" onClick={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.filter((x) => x.id !== c.id) })); toast(`${c.name} removed`) }}><Icon name="trash" size={14} /></button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <button className="ad-add" onClick={() => open('addCam', { name: `Camera ${sel.cameras.length + 1}`, area: AREAS[0] })}><Icon name="plus" size={18} />Add camera</button>
+            </div>
+          </section>
+        )}
+      </div>
+
+      <section className="ad-card">
+        <div className="ad-sub"><h3>Administrators <span>{admins.length}</span></h3><button className="btn sm" onClick={() => open('admin', { name: '', email: '' })}><Icon name="plus" size={14} />Add administrator</button></div>
+        <div className="ad-admins">
+          {admins.map((a) => {
+            const name = a.you ? profile.name : a.name || a.email.split('@')[0]
+            return (
+              <div key={a.email} className={'ad-admin' + (a.status === 'Disabled' ? ' off' : '')}>
+                <Avatar seed={a.you ? 'admin-self' : a.email} photo={a.you ? profile.photo : null} size={36} alt={name} />
+                <span className="ad-bt"><b>{name}{a.you && <i> · you</i>}</b><em>{a.you ? profile.email : a.email}</em></span>
+                <span className={'st-status ' + a.status.toLowerCase()}>{a.status}</span>
+                {!a.you && (
+                  <div className="ad-acts">
+                    <button onClick={() => toast('Password reset link sent to ' + a.email)}><Icon name="key" size={14} />Reset</button>
+                    <button onClick={() => { setAdmins((as) => as.map((x) => (x.email === a.email ? { ...x, status: x.status === 'Active' ? 'Disabled' : 'Active' } : x))); toast(a.status === 'Active' ? 'Login turned off' : 'Login turned on') }}>{a.status === 'Active' ? 'Disable' : 'Enable'}</button>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      {dialog && dialog !== 'delBranch' && (
+        <Modal title={{ addBranch: 'Add branch', renameBranch: 'Rename branch', addCam: 'Add camera', editCam: 'Edit camera', admin: 'Add administrator' }[dialog]} onClose={close}>
+          <form className="st-form" onSubmit={save}>
+            {(dialog === 'addBranch' || dialog === 'renameBranch') && <label className="st-field"><span>Branch name</span><input required autoFocus value={form.name} onChange={set('name')} placeholder="e.g. Quba Road" /></label>}
+            {dialog === 'addBranch' && <label className="st-field"><span>City</span><select className="st-select" value={form.city} onChange={set('city')}>{sites.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
+            {(dialog === 'addCam' || dialog === 'editCam') && <>
+              <label className="st-field"><span>Camera name</span><input required autoFocus value={form.name} onChange={set('name')} /></label>
+              <label className="st-field"><span>Kitchen area</span><select className="st-select" value={form.area} onChange={set('area')}>{AREAS.map((a) => <option key={a}>{a}</option>)}</select></label>
+            </>}
+            {dialog === 'admin' && <>
+              <label className="st-field"><span>Full name</span><input required autoFocus value={form.name} onChange={set('name')} /></label>
+              <label className="st-field"><span>Email</span><input type="email" required value={form.email} onChange={set('email')} /></label>
+            </>}
+            <div className="actions"><button type="button" className="btn" onClick={close}>Cancel</button><button type="submit" className="btn primary">Save</button></div>
           </form>
+        </Modal>
+      )}
+      {dialog === 'delBranch' && sel && (
+        <Modal title={`Delete ${sel.name}?`} onClose={close}
+          actions={<><button className="btn" onClick={close}>Cancel</button><button className="btn primary st-danger" onClick={() => { setSites((ss) => ss.map((c) => ({ ...c, branches: c.branches.filter((b) => b.id !== sel.id) }))); setSelId(null); toast(`${sel.name} deleted`); close() }}>Delete branch</button></>}>
+          <p className="t14 muted">Its {sel.cameras.length} cameras are removed too. Old videos stay in Recordings.</p>
         </Modal>
       )}
     </div>

@@ -15,7 +15,7 @@ export default function Login() {
   const submit = (e) => {
     e.preventDefault()
     if (login(email, password)) nav('/')
-    else setError("That email and password don't match. Try the demo account below.")
+    else setError("That email and password don't match. Please try again.")
   }
 
   return (

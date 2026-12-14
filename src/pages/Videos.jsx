@@ -23,41 +23,54 @@ function Thumb({ view, problems }) {
 import { useStore } from '../data/store.jsx'
 import { LABELS, PROBLEM_TYPES } from '../data/seed.js'
 import { Icon, Modal } from '../components/ui.jsx'
+import { CITIES, BRANCHES } from '../data/analytics.js'
+
+const REC_PERIODS = [['all', 'Any time'], ['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days'], ['month', 'This month']]
+const inPeriod = (d, p) => p === 'all' || (p === 'today' ? d === 0 : p === 'yesterday' ? d === 1 : p === '7d' ? d <= 6 : d <= 30)
+const cityOfBranch = (name) => BRANCHES.find((b) => b.name === name)?.city
 
 export function Recordings() {
   const { videos, problems, deleteVideo, retryVideo, toast } = useStore()
   const nav = useNavigate()
   const [q, setQ] = useState('')
-  const [camera, setCamera] = useState('all')
+  const [city, setCity] = useState('all')
   const [branch, setBranch] = useState('all')
-  const [tab, setTab] = useState('all')
+  const [camera, setCamera] = useState('all')
+  const [period, setPeriod] = useState('all')
   const [confirm, setConfirm] = useState(null)
+  const cityObj = CITIES.find((c) => c.id === city)
+  const branchObj = BRANCHES.find((b) => b.name === branch)
 
-  const base = videos.filter((v) => v.name.toLowerCase().includes(q.toLowerCase()) && (camera === 'all' || v.camera === camera) && (branch === 'all' || v.branch === branch))
-  const count = (s) => base.filter((v) => s === 'all' || v.status === s).length
-  const list = base.filter((v) => tab === 'all' || v.status === tab)
+  const list = videos.filter((v) => v.name.toLowerCase().includes(q.toLowerCase())
+    && (city === 'all' || cityOfBranch(v.branch) === city)
+    && (branch === 'all' || v.branch === branch)
+    && (camera === 'all' || v.camera === camera)
+    && inPeriod(v.daysAgo ?? 0, period))
 
   return (
     <>
 
-      <div className="row" style={{ gap: 12 }}>
-        <label className="field" style={{ flex: '1 1 260px' }}>
-          <Icon name="search" size={16} />
-          <input type="search" placeholder="Search by file name" aria-label="Search videos" value={q} onChange={(e) => setQ(e.target.value)} />
-        </label>
-        <label className="field">Branch<select value={branch} onChange={(e) => setBranch(e.target.value)}><option value="all">All branches</option>{[...new Set(videos.map((v) => v.branch))].map((b) => <option key={b}>{b}</option>)}</select></label>
-        <label className="field">Camera
-          <select value={camera} onChange={(e) => setCamera(e.target.value)}>
-            <option value="all">All cameras</option>
-            {['Camera 1', 'Camera 2', 'Camera 3', 'Camera 4'].map((c) => <option key={c}>{c}</option>)}
+      <div className="rc-filters">
+        <label className="lv-search rc-search"><Icon name="search" size={14} /><input type="search" placeholder="Search by file name" aria-label="Search videos" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="lux-sel"><span>City</span>
+          <select value={city} onChange={(e) => { setCity(e.target.value); setBranch('all'); setCamera('all') }}>
+            <option value="all">All cities</option>{CITIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
-      </div>
-
-      <div className="tabs" role="tablist" aria-label="Status">
-        {[['all', 'All'], ['ready', 'Ready'], ['processing', 'Processing'], ['failed', 'Failed']].map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l} <span className="muted">{count(k)}</span></button>
-        ))}
+        <label className="lux-sel"><span>Branch</span>
+          <select value={branch} onChange={(e) => { setBranch(e.target.value); setCamera('all') }} disabled={!cityObj}>
+            <option value="all">{cityObj ? 'All branches' : 'Select city'}</option>{cityObj?.branches.map((b) => <option key={b.id}>{b.name}</option>)}
+          </select>
+        </label>
+        <label className="lux-sel"><span>Camera</span>
+          <select value={camera} onChange={(e) => setCamera(e.target.value)} disabled={!branchObj}>
+            <option value="all">{branchObj ? 'All cameras' : 'Select branch'}</option>{branchObj && Array.from({ length: branchObj.cameras }, (_, i) => <option key={i}>Camera {i + 1}</option>)}
+          </select>
+        </label>
+        <label className="lux-sel date"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v16H4zM4 10h16M9 3v4M15 3v4" /></svg>
+          <select value={period} onChange={(e) => setPeriod(e.target.value)} aria-label="Period">{REC_PERIODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+        </label>
+        <span className="rc-total">{list.length} {list.length === 1 ? 'video' : 'videos'}</span>
       </div>
 
       <div className="rc-grid">

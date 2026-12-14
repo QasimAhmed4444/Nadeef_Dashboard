@@ -2,6 +2,30 @@ import { useState } from 'react'
 import { useStore } from '../data/store.jsx'
 import { Icon, Modal } from '../components/ui.jsx'
 import { CITIES, BRANCHES } from '../data/analytics.js'
+import Avatar from '../components/Avatar.jsx'
+
+const lastLogin = (t) => {
+  if (!t) return { main: 'Never', sub: 'Invite not opened' }
+  const d = new Date(t)
+  const day = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  const mins = Math.round((Date.now() - t) / 60000)
+  const rel = mins < 60 ? `${mins} min ago` : mins < 1440 ? `${Math.round(mins / 60)} h ago` : `${Math.round(mins / 1440)} days ago`
+  return { main: `${day}, ${time}`, sub: rel }
+}
+
+function PhotoPick({ seed, photo, onChange }) {
+  return (
+    <div className="st-photo">
+      <Avatar seed={seed || 'new'} photo={photo} size={56} />
+      <div>
+        <label className="st-upload">Upload photo<input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onChange(URL.createObjectURL(f)) }} /></label>
+        {photo && <button type="button" className="st-link" onClick={() => onChange(null)}>Remove</button>}
+        <em>JPG or PNG, square works best.</em>
+      </div>
+    </div>
+  )
+}
 
 const initials = (n) => n.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
 const branchName = (id) => BRANCHES.find((b) => b.id === id)?.name || id
@@ -94,7 +118,7 @@ export default function Settings() {
   }
 
   const open = (kind, m) => {
-    setForm(kind === 'add' ? { name: '', email: '', phone: '', branches: [], invite: true } : kind === 'reset' ? { how: 'link', temp: makeTemp(), next: '', again: '' } : { ...m })
+    setForm(kind === 'add' ? { name: '', email: '', phone: '', photo: null, branches: [], invite: true } : kind === 'reset' ? { how: 'link', temp: makeTemp(), next: '', again: '' } : { ...m })
     setDialog({ kind, m })
   }
   const close = () => setDialog(null)
@@ -104,11 +128,11 @@ export default function Settings() {
     e.preventDefault()
     if (!form.branches.length) return toast('Give the manager at least one branch')
     if (dialog.kind === 'add') {
-      setManagers((ms) => [...ms, { id: 'm' + Date.now(), name: form.name, email: form.email, phone: form.phone, branches: form.branches, status: 'Invited', last: 'Never' }])
+      setManagers((ms) => [...ms, { id: 'm' + Date.now(), name: form.name, email: form.email, phone: form.phone, photo: form.photo || null, branches: form.branches, status: 'Invited', lastAt: null }])
       toast(`${form.name} added. An invite email will be sent.`)
     } else {
-      setManagers((ms) => ms.map((x) => (x.id === form.id ? { ...x, name: form.name, email: form.email, phone: form.phone, branches: form.branches } : x)))
-      toast('Access updated')
+      setManagers((ms) => ms.map((x) => (x.id === form.id ? { ...x, name: form.name, email: form.email, phone: form.phone, photo: form.photo || null, branches: form.branches } : x)))
+      toast('Manager saved')
     }
     close()
   }
@@ -155,17 +179,17 @@ export default function Settings() {
           </div>
           <div className="tbl-wrap">
             <table className="st-table">
-              <thead><tr><th style={{ width: '26%' }}>Manager</th><th style={{ width: '34%' }}>Branch access</th><th style={{ width: '10%' }}>Status</th><th style={{ width: '13%' }}>Last login</th><th style={{ width: '17%' }}></th></tr></thead>
+              <thead><tr><th style={{ width: '28%' }}>Manager</th><th style={{ width: '27%' }}>Branch access</th><th style={{ width: '10%' }}>Status</th><th style={{ width: '17%' }}>Last login</th><th style={{ width: '18%' }}></th></tr></thead>
               <tbody>
                 {shown.map((m) => (
                   <tr key={m.id} className={m.status === 'Disabled' ? 'off' : ''}>
-                    <td><div className="st-who"><span className="st-av">{initials(m.name)}</span><span><b>{m.name}</b><em>{m.email}</em></span></div></td>
+                    <td><div className="st-who"><Avatar seed={m.id + m.name} photo={m.photo} size={36} alt={m.name} /><span><b>{m.name}</b><em>{m.email}</em></span></div></td>
                     <td><div className="st-chips">{m.branches.map((id) => <span key={id} className="st-tag">{branchName(id)}</span>)}</div></td>
                     <td><span className={'st-status ' + m.status.toLowerCase()}>{m.status}</span></td>
-                    <td className="st-muted">{m.last}</td>
+                    <td><span className="st-when"><b>{lastLogin(m.lastAt).main}</b><em>{lastLogin(m.lastAt).sub}</em></span></td>
                     <td>
                       <div className="st-actions">
-                        <button onClick={() => open('edit', m)} title="Edit access"><Icon name="edit" size={14} />Access</button>
+                        <button onClick={() => open('edit', m)} title="Edit name, photo and access"><Icon name="edit" size={14} />Edit</button>
                         <button onClick={() => open('reset', m)} title="Reset password"><Icon name="key" size={14} />Reset</button>
                         <button className="icon" onClick={() => open('remove', m)} aria-label={'Remove ' + m.name} title="Remove"><Icon name="trash" size={14} /></button>
                       </div>
@@ -181,7 +205,7 @@ export default function Settings() {
         <div className="st-two">
           <form className="st-card" onSubmit={saveProfile}>
             <div className="st-card-head"><div><h2>My profile</h2><p>Shown in the sidebar and on reports.</p></div></div>
-            <div className="st-me"><span className="st-av big">{initials(me.name || 'A')}</span><div><b>{me.name}</b><em>{me.role}</em></div></div>
+            <div className="st-me"><Avatar seed="admin-self" photo={me.photo} size={56} alt={me.name} /><div><b>{me.name}</b><em>{me.role}</em><label className="st-upload sm">Change photo<input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setMe({ ...me, photo: URL.createObjectURL(f) }) }} /></label></div></div>
             <label className="st-field"><span>Full name</span><input value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} required /></label>
             <label className="st-field"><span>Email (used to log in)</span><input type="email" value={me.email} onChange={(e) => setMe({ ...me, email: e.target.value })} required /></label>
             <label className="st-field"><span>Phone</span><input value={me.phone} onChange={(e) => setMe({ ...me, phone: e.target.value })} /></label>
@@ -201,14 +225,15 @@ export default function Settings() {
       )}
 
       {dialog && (dialog.kind === 'add' || dialog.kind === 'edit') && (
-        <Modal title={dialog.kind === 'add' ? 'Add branch manager' : `Edit ${dialog.m.name}`} onClose={close}>
+        <Modal title={dialog.kind === 'add' ? 'Add branch manager' : `Edit manager`} onClose={close}>
           <form className="st-form" onSubmit={saveManager}>
+            <PhotoPick seed={(form.id || '') + form.name} photo={form.photo} onChange={(ph) => setForm((f) => ({ ...f, photo: ph }))} />
             <label className="st-field"><span>Full name</span><input value={form.name} onChange={set('name')} required autoFocus /></label>
             <label className="st-field"><span>Email</span><input type="email" value={form.email} onChange={set('email')} required /></label>
             <label className="st-field"><span>Phone</span><input value={form.phone} onChange={set('phone')} placeholder="+966" /></label>
             <div className="st-field"><span>Branch access</span><BranchPicker value={form.branches} onChange={(b) => setForm((f) => ({ ...f, branches: b }))} /></div>
             {dialog.kind === 'add' && <p className="st-hint">They get an email with a link to set their own password.</p>}
-            <div className="actions"><button type="button" className="btn" onClick={close}>Cancel</button><button className="btn primary" type="submit">{dialog.kind === 'add' ? 'Add manager' : 'Save access'}</button></div>
+            <div className="actions"><button type="button" className="btn" onClick={close}>Cancel</button><button className="btn primary" type="submit">{dialog.kind === 'add' ? 'Add manager' : 'Save changes'}</button></div>
           </form>
         </Modal>
       )}

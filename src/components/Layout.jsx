@@ -1,17 +1,17 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useStore } from '../data/store.jsx'
 import { Icon, Logo } from './ui.jsx'
+import Avatar from './Avatar.jsx'
 
 const items = [
   ['overview', 'Dashboard', '/'],
   ['live', 'Live Cameras', '/videos'],
-  ['problems', 'Problems', '/problems'],
   ['admin', 'Admin', '/admin'],
   ['settings', 'Settings', '/settings'],
 ]
 
 export default function Layout() {
-  const { user, logout, review, toast } = useStore()
+  const { user, logout, review, toast, profile } = useStore()
   const nav = useNavigate()
   return (
     <div className="app">
@@ -32,7 +32,7 @@ export default function Layout() {
           ))}
         </div>
         <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 8px 0', borderTop: '1px solid var(--line-2)' }}>
-          <span style={{ width: 34, height: 34, flex: 'none', borderRadius: '50%', background: '#13325F', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 600 }}>DA</span>
+          <Avatar seed="admin-self" photo={profile.photo} size={34} alt={profile.name} />
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
             <NavLink to="/settings" className="t14 ellipsis" style={{ fontWeight: 600, color: 'inherit', textDecoration: 'none' }}>{user?.name}</NavLink>
             <span className="t12 muted ellipsis">{user?.email}</span>

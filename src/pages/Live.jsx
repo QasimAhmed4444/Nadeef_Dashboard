@@ -34,7 +34,7 @@ function branchCams(branch) {
 }
 const ALL_CAMS = BRANCHES.flatMap(branchCams)
 
-function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, showBranch }) {
+function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, showBranch, branchTile }) {
   const ref = useRef(null)
   const [x, y, w, h] = cam.view
   const fs = w / (big ? 64 : 40)
@@ -88,7 +88,7 @@ function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, sho
       <div className="lv-grain" />
       <div className="lv-top">
         <span className="lv-live"><i />LIVE</span>
-        <span className="lv-name">{cam.name}{showBranch && <em>{cam.branch.name}</em>}{big && <em>{cam.area}</em>}</span>
+        <span className="lv-name">{branchTile ? <>{cam.branch.name}<em>{cam.branch.cameras} cameras</em></> : <>{cam.name}{showBranch && <em>{cam.branch.name}</em>}{big && <em>{cam.area}</em>}</>}</span>
       </div>
       <div className={'lv-ai' + (issues ? ' bad' : '')}>{issues ? `${issues} issue` : `${cam.people.length} people`}</div>
       {!big && <div className="lv-ts">{clock(now)}</div>}
@@ -167,7 +167,7 @@ function CameraPicker({ cams, value, onChange }) {
   return (
     <div className="lv-pick" ref={wrap}>
       <button className="lux-sel lv-pick-btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span>Camera</span><b>{cur ? `${cur.name}${multi ? ' · ' + cur.branch.name : ''}` : 'Select'}</b>
+        <span>Camera</span><b>{cur ? `${cur.name}${multi ? ' · ' + cur.branch.name : ''}` : 'All cameras'}</b>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M6 9l6 6l6-6" /></svg>
       </button>
       {open && (
@@ -175,6 +175,12 @@ function CameraPicker({ cams, value, onChange }) {
           <label className="lv-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
             <input autoFocus placeholder="Search camera, area or branch" value={q} onChange={(e) => setQ(e.target.value)} /></label>
           <div className="lv-pop-list">
+            {!q && (
+              <button role="option" aria-selected={!value} className={!value ? 'on' : ''} onClick={() => { onChange(null); setOpen(false) }}>
+                <span className="lv-cam-ic all"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z" /></svg></span>
+                <span className="lv-cam-tx">All cameras<em>{cams.length} cameras</em></span>
+              </button>
+            )}
             {groups.length === 0 && <p className="lv-empty">No camera matches.</p>}
             {groups.map((g) => (
               <div key={g.id}>
@@ -274,7 +280,13 @@ export default function Live() {
 
   const pickCity = (c) => { setCity(c); setBranchId('all'); setMain(null); setPage(0); setSel(null) }
   const pickBranch = (b) => { setBranchId(b); setMain(null); setPage(0); setSel(null) }
-  const pickCam = (k) => { setMain(k); const i = cams.findIndex((c) => c.key === k); if (i >= 0) setPage(Math.floor(i / PAGE)) }
+  const pickCam = (k) => {
+    setMain(k)
+    const list = scopeBranches.length > 1 ? scopeBranches.map((b) => cams.find((c) => c.branch.id === b.id)) : cams
+    const cam = cams.find((c) => c.key === k)
+    const i = list.findIndex((c) => c.key === k || (scopeBranches.length > 1 && cam && c.branch.id === cam.branch.id))
+    if (i >= 0) setPage(Math.floor(i / PAGE))
+  }
 
   const inScope = new Set(scopeBranches.map((b) => b.id))
   const list = events.filter((e) => inScope.has(e.branch)).sort((a, b) => b.t - a.t)
@@ -282,9 +294,11 @@ export default function Live() {
   const camOf = (k) => ALL_CAMS.find((c) => c.key === k)
   const personOf = (e) => camOf(e.cam)?.people.find((p) => p.tag === e.person)
   const update = (id, patch) => setEvents((e) => e.map((x) => (x.id === id ? { ...x, ...patch } : x)))
-  const pages = Math.max(1, Math.ceil(cams.length / PAGE))
-  const tiles = cams.slice(page * PAGE, page * PAGE + PAGE)
   const multi = scopeBranches.length > 1
+  // All branches: one camera per branch. One branch: all its cameras.
+  const pool = multi ? scopeBranches.map((b) => cams.find((c) => c.branch.id === b.id)) : cams
+  const pages = Math.max(1, Math.ceil(pool.length / PAGE))
+  const tiles = pool.slice(page * PAGE, page * PAGE + PAGE)
   const openCount = list.filter((e) => e.status === 'Open').length
   const openEvent = (id) => { setSel(id); setSide('detail'); const ev = events.find((x) => x.id === id); if (ev) pickCam(ev.cam) }
 
@@ -301,7 +315,7 @@ export default function Live() {
               {cityObj.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </label>
-          <CameraPicker cams={cams} value={mainKey} onChange={pickCam} />
+          <CameraPicker cams={cams} value={main} onChange={(k) => (k ? pickCam(k) : setMain(null))} />
         </div>
       </div>
 
@@ -309,13 +323,15 @@ export default function Live() {
         <div className="lv-strip-head">
           <h3>{multi ? `${cityObj.name} · all branches` : scopeBranches[0].name}</h3>
           <div className="lv-pager">
-            <span>{page * PAGE + 1}–{Math.min(cams.length, page * PAGE + PAGE)} of {cams.length}</span>
-            <button aria-label="Previous cameras" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>‹</button>
-            <button aria-label="Next cameras" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>›</button>
+            <span>{multi ? `${pool.length} branches` : `${pool.length} cameras`}{pages > 1 ? ` · ${page * PAGE + 1}–${Math.min(pool.length, page * PAGE + PAGE)}` : ''}</span>
+            {pages > 1 && <>
+              <button aria-label="Previous" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>‹</button>
+              <button aria-label="Next" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>›</button>
+            </>}
           </div>
         </div>
         <div className="lv-tiles">
-          {tiles.map((c) => <Feed key={c.key} cam={c} det={det[c.key]} now={now} onPick={() => setMain(c.key)} selected={c.key === mainKey} showBranch={multi} />)}
+          {tiles.map((c) => <Feed key={c.key} cam={c} det={det[c.key]} now={now} onPick={() => setMain(c.key)} selected={c.key === mainKey} showBranch={multi} branchTile={multi} />)}
         </div>
       </div>
 
@@ -356,7 +372,7 @@ export default function Live() {
                 <span className="lv-type" style={{ background: TYPE_COLOR[current.type] }}>{LABELS[current.type].name}</span>
                 <span className={'lv-status ' + current.status.toLowerCase()}>{current.status}</span>
               </div>
-              <p className="lv-msg">{MSG[current.type](current.person)} AI is {current.conf}% sure.</p>
+              <p className="lv-msg">{MSG[current.type](current.person)}</p>
               <dl className="lv-dl grid">
                 <div><dt>Event ID</dt><dd className="mono">{current.id}</dd></div>
                 <div><dt>Detected</dt><dd>{clock(new Date(current.t))} · {ago(current.t, now)}</dd></div>
