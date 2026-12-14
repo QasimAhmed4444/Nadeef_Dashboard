@@ -155,14 +155,22 @@ export default function Overview() {
 
       <div className="lux-row r-2-1">
         <section className="lux-card">
-          <div className="lux-card-head">
-            <h2><Ico d={ICONS.trend} size={18} />Compliance trend</h2>
-            <div className="lux-pills">
-              {[['overall', 'Overall'], ...GEAR3.map((g) => [g.id, g.name])].map(([k, l]) => <button key={k} className={metric === k ? 'on' : ''} onClick={() => setMetric(k)}>{l}</button>)}
-            </div>
+          <div className="lux-card-head"><h2><Ico d={ICONS.branch} size={18} />Compliance by {unitWord.toLowerCase()}</h2></div>
+          <div className="lux-rank">
+            {ranked.map((u) => {
+              const v = u.s.overall
+              const on = branchObj ? camera === u.key : branch === u.key
+              const color = v >= TARGET ? C.slate : v >= 92 ? C.gold : C.clay
+              return (
+                <button key={u.key} className={'lux-rank-row' + (on ? ' on' : '')} onClick={() => pickUnit(u.key)}>
+                  <span className="lux-rank-name">{u.name}<em>{u.sub}</em></span>
+                  <span className="lux-rank-bar"><span style={{ width: `${Math.max(0, (v - 80) / 20) * 100}%`, background: color }} /><i style={{ left: `${((TARGET - 80) / 20) * 100}%` }} /></span>
+                  <span className="lux-rank-val">{pct1(v)}</span>
+                </button>
+              )
+            })}
           </div>
-          <p className="lux-sub">Average {avg.toFixed(1)}% · target {TARGET}% · {scope}</p>
-          <TrendChart data={series} valueKey="v" color={metricColor} label="Compliance" target={TARGET} height={220} />
+          <div className="lux-legend"><span><i style={{ background: C.slate }} />On target</span><span><i style={{ background: C.gold }} />Close</span><span><i style={{ background: C.clay }} />Below 92%</span><span><i className="tick" />Target {TARGET}%</span></div>
         </section>
 
         <section className="lux-card">
@@ -243,22 +251,14 @@ export default function Overview() {
         </section>
 
         <section className="lux-card">
-          <div className="lux-card-head"><h2><Ico d={ICONS.branch} size={18} />Compliance by {unitWord.toLowerCase()}</h2></div>
-          <div className="lux-rank">
-            {ranked.map((u) => {
-              const v = u.s.overall
-              const on = branchObj ? camera === u.key : branch === u.key
-              const color = v >= TARGET ? C.slate : v >= 92 ? C.gold : C.clay
-              return (
-                <button key={u.key} className={'lux-rank-row' + (on ? ' on' : '')} onClick={() => pickUnit(u.key)}>
-                  <span className="lux-rank-name">{u.name}<em>{u.sub}</em></span>
-                  <span className="lux-rank-bar"><span style={{ width: `${Math.max(0, (v - 80) / 20) * 100}%`, background: color }} /><i style={{ left: `${((TARGET - 80) / 20) * 100}%` }} /></span>
-                  <span className="lux-rank-val">{pct1(v)}</span>
-                </button>
-              )
-            })}
+          <div className="lux-card-head">
+            <h2><Ico d={ICONS.trend} size={18} />Compliance trend</h2>
+            <div className="lux-pills">
+              {[['overall', 'Overall'], ...GEAR3.map((g) => [g.id, g.name])].map(([k, l]) => <button key={k} className={metric === k ? 'on' : ''} onClick={() => setMetric(k)}>{l}</button>)}
+            </div>
           </div>
-          <div className="lux-legend"><span><i style={{ background: C.slate }} />On target</span><span><i style={{ background: C.gold }} />Close</span><span><i style={{ background: C.clay }} />Below 92%</span><span><i className="tick" />Target {TARGET}%</span></div>
+          <p className="lux-sub">Average {avg.toFixed(1)}% · target {TARGET}% · {scope}</p>
+          <TrendChart data={series} valueKey="v" color={metricColor} label="Compliance" target={TARGET} height={220} />
         </section>
 
         <section className="lux-card">

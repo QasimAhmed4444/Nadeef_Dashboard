@@ -422,3 +422,15 @@ p { margin: 0; }
 .lux-kpi-foot em { overflow: hidden; text-overflow: ellipsis; }
 .lux-kpi-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
 .lux-kpi-row svg { flex: none; opacity: .9; }
+
+/* white cards */
+.lux-card { background: #FFFFFF; border: 1px solid #E8EAEE; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+.lux-pills { background: #F2F4F7; }
+.lux-table th { background: #F5F6F8; color: #6B7280; }
+.lux-table td { border-bottom-color: #EEF0F3; }
+.lux-rank-row:hover, .lux-donut a:hover { background: #F5F6F8; }
+.lux-rank-row.on { background: #EEF2F8; }
+.lux-rank-bar { background: #EEF0F3; }
+.lux-quick a { border-bottom-color: #EEF0F3; }
+.lux-quote { background: linear-gradient(180deg, #F5F6F8, #ECEFF3); }
+.lux-quote p { color: #2F3B4C; }
