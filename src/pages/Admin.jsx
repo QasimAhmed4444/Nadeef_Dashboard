@@ -132,8 +132,8 @@ export default function Admin() {
           <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {dialog === 'company' && <label className="stack-field">Company name<input required autoFocus value={form.name || ''} onChange={set('name')} /></label>}
             {(dialog === 'camera' || dialog === 'editCamera') && <>
-              <label className="stack-field">Branch<input required value={form.branch} onChange={set('branch')} disabled={dialog === 'editCamera'} placeholder="e.g. Karak 1" /></label>
-              <label className="stack-field">Camera name<input required autoFocus value={form.name} onChange={set('name')} placeholder="e.g. Camera 05" /></label>
+              <label className="stack-field">Branch<input required value={form.branch} onChange={set('branch')} disabled={dialog === 'editCamera'} placeholder="e.g. Taiba Center" /></label>
+              <label className="stack-field">Camera name<input required autoFocus value={form.name} onChange={set('name')} placeholder="e.g. Camera 5" /></label>
               <label className="stack-field">Kitchen area<input value={form.area} onChange={set('area')} placeholder="e.g. Prep table" /></label>
             </>}
             {(dialog === 'user' || dialog === 'admin') && <label className="stack-field">Email<input type="email" required autoFocus value={form.email} onChange={set('email')} /></label>}

@@ -52,7 +52,7 @@ export default function Problems() {
 
       <div className="row" style={{ gap: 12 }}>
         <label className="field">Dates<select value={days} onChange={(e) => { setDays(Number(e.target.value)); setPage(0) }}><option value={1}>Today</option><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option></select></label>
-        <label className="field">Camera<select value={camera} onChange={(e) => { setCamera(e.target.value); setPage(0) }}><option value="all">All cameras</option>{['Camera 01', 'Camera 02', 'Camera 03', 'Camera 04'].map((c) => <option key={c}>{c}</option>)}</select></label>
+        <label className="field">Camera<select value={camera} onChange={(e) => { setCamera(e.target.value); setPage(0) }}><option value="all">All cameras</option>{['Camera 1', 'Camera 2', 'Camera 3', 'Camera 4'].map((c) => <option key={c}>{c}</option>)}</select></label>
         <label className="field">Status<select value={status} onChange={(e) => { setStatus(e.target.value); setPage(0) }}><option value="all">Any status</option><option>New</option><option>Confirmed</option><option>Dismissed</option></select></label>
       </div>
 

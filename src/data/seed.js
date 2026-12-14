@@ -18,14 +18,14 @@ export const PROBLEM_TYPES = ['noGlove', 'maskWrong', 'noHairnet', 'noMask']
 export const SAMPLE_VIDEO = './videos/sample-kitchen.mp4'
 
 export const seedVideos = [
-  { id: 'v1', name: 'VID_20261119_125818686_clip01.mp4', camera: 'Camera 01', branch: 'Karak 1', uploaded: 'Nov 21, 11:49 AM', daysAgo: 0, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v2', name: '20261109193529750_bcb7b70076ea43b781cd84c49d847765_GN67413.mp4', camera: 'Camera 01', branch: 'Karak 1', uploaded: 'Nov 28, 4:11 AM', daysAgo: 1, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v3', name: 'VID_20261119_155829766_clip01.mp4', camera: 'Camera 01', branch: 'Karak 1', uploaded: 'Nov 21, 11:30 AM', daysAgo: 3, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v4', name: 'VID_20261210_190512_grill.mp4', camera: 'Camera 02', branch: 'Karak 1', uploaded: 'Dec 10, 7:05 PM', daysAgo: 2, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v5', name: 'VID_20261209_132201_cold.mp4', camera: 'Camera 03', branch: 'Karak 1', uploaded: 'Dec 9, 1:22 PM', daysAgo: 4, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v6', name: 'VID_20261208_101544_pastry.mp4', camera: 'Camera 04', branch: 'Karak 1', uploaded: 'Dec 8, 10:15 AM', daysAgo: 5, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v7', name: 'VID_20261212_131004_clip02.mp4', camera: 'Camera 01', branch: 'Karak 1', uploaded: 'Today, 1:12 AM', daysAgo: 0, length: '0:30', status: 'processing', progress: 64, src: SAMPLE_VIDEO },
-  { id: 'v8', name: 'VID_20261211_092211_clip01.mov', camera: 'Camera 01', branch: 'Karak 1', uploaded: 'Yesterday, 9:24 AM', daysAgo: 1, length: '—', status: 'failed', src: SAMPLE_VIDEO },
+  { id: 'v1', name: 'VID_20261119_125818686_clip01.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Nov 21, 11:49 AM', daysAgo: 0, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
+  { id: 'v2', name: '20261109193529750_bcb7b70076ea43b781cd84c49d847765_GN67413.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Nov 28, 4:11 AM', daysAgo: 1, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
+  { id: 'v3', name: 'VID_20261119_155829766_clip01.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Nov 21, 11:30 AM', daysAgo: 3, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
+  { id: 'v4', name: 'VID_20261210_190512_grill.mp4', camera: 'Camera 2', branch: 'Taiba Center', uploaded: 'Dec 10, 7:05 PM', daysAgo: 2, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
+  { id: 'v5', name: 'VID_20261209_132201_cold.mp4', camera: 'Camera 3', branch: 'Taiba Center', uploaded: 'Dec 9, 1:22 PM', daysAgo: 4, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
+  { id: 'v6', name: 'VID_20261208_101544_pastry.mp4', camera: 'Camera 4', branch: 'Taiba Center', uploaded: 'Dec 8, 10:15 AM', daysAgo: 5, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
+  { id: 'v7', name: 'VID_20261212_131004_clip02.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Today, 1:12 AM', daysAgo: 0, length: '0:30', status: 'processing', progress: 64, src: SAMPLE_VIDEO },
+  { id: 'v8', name: 'VID_20261211_092211_clip01.mov', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Yesterday, 9:24 AM', daysAgo: 1, length: '—', status: 'failed', src: SAMPLE_VIDEO },
 ]
 
 // Problems for the main sample video (v1): times line up with the boxes drawn in the player.
@@ -87,9 +87,9 @@ export const seedAccuracy = {
 export const seedCompanies = [
   {
     id: 'c1', name: 'Karak (test)',
-    branches: [{ name: 'Karak 1', cameras: [
-      { name: 'Camera 01', area: 'Prep table' }, { name: 'Camera 02', area: 'Grill' },
-      { name: 'Camera 03', area: 'Cold kitchen' }, { name: 'Camera 04', area: 'Pastry' },
+    branches: [{ name: 'Taiba Center', cameras: [
+      { name: 'Camera 1', area: 'Prep table' }, { name: 'Camera 2', area: 'Grill' },
+      { name: 'Camera 3', area: 'Cold kitchen' }, { name: 'Camera 4', area: 'Pastry' },
     ] }],
     users: [{ email: 'manager@karak.test', role: 'Manager', status: 'Invited' }],
   },

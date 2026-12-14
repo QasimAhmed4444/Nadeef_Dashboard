@@ -28,11 +28,11 @@ export default function Videos() {
           <Icon name="search" size={16} />
           <input type="search" placeholder="Search by file name" aria-label="Search videos" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
-        <label className="field">Branch<select><option>All branches</option><option>Karak 1</option></select></label>
+        <label className="field">Branch<select><option>All branches</option><option>Taiba Center</option></select></label>
         <label className="field">Camera
           <select value={camera} onChange={(e) => setCamera(e.target.value)}>
             <option value="all">All cameras</option>
-            {['Camera 01', 'Camera 02', 'Camera 03', 'Camera 04'].map((c) => <option key={c}>{c}</option>)}
+            {['Camera 1', 'Camera 2', 'Camera 3', 'Camera 4'].map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
       </div>

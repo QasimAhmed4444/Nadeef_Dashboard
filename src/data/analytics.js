@@ -1,20 +1,23 @@
 // Dummy analytics for the client demo: cities > branches > cameras,
-// 31 days of hourly checks. Deterministic, so numbers stay the same on reload.
+// 60 days of hourly checks. Deterministic, so numbers stay the same on reload.
 
+// Real Karak Express branches (karakexpress.com/locations); cameras are placeholders for now.
 export const CITIES = [
-  {
-    id: 'makkah', name: 'Makkah',
-    branches: [
-      { id: 'mk-aziziyah', name: 'Al Aziziyah', cameras: 4 },
-      { id: 'mk-awali', name: 'Al Awali', cameras: 3 },
-      { id: 'mk-shisha', name: 'Al Shisha', cameras: 4 },
-    ],
-  },
   {
     id: 'madinah', name: 'Madinah',
     branches: [
-      { id: 'md-quba', name: 'Quba', cameras: 4 },
-      { id: 'md-aqeeq', name: 'Al Aqeeq', cameras: 3 },
+      { id: 'md-taiba', name: 'Taiba Center', cameras: 5 },
+      { id: 'md-taqwa', name: 'Dar Al Taqwa', cameras: 5 },
+      { id: 'md-rowdah', name: 'Rowdah', cameras: 5 },
+      { id: 'md-ghamama', name: 'Ghamama', cameras: 5 },
+      { id: 'md-badaah', name: "Bada'ah", cameras: 5 },
+    ],
+  },
+  {
+    id: 'makkah', name: 'Makkah',
+    branches: [
+      { id: 'mk-hira', name: 'Hira Cultural', cameras: 5 },
+      { id: 'mk-noor', name: 'Jabal An Noor', cameras: 5 },
     ],
   },
 ]
@@ -25,7 +28,7 @@ export const PERIODS = [
   { id: 'today', label: 'Today', days: [0], prev: [1] },
   { id: 'yesterday', label: 'Yesterday', days: [1], prev: [2] },
   { id: '7d', label: 'Last 7 days', days: range(0, 7), prev: range(7, 14) },
-  { id: 'month', label: 'This month', days: range(0, 30), prev: range(30, 31) },
+  { id: 'month', label: 'This month', days: range(0, 30), prev: range(30, 60) },
 ]
 
 export const GEAR = [
@@ -49,7 +52,7 @@ export const ROWS = (() => {
     for (const cam of cameraNames(b)) {
       const r = rng((seed += 131))
       const bias = { glove: 0.5 + r() * 1.3, mask: 0.5 + r() * 1.3, hair: 0.4 + r() * 1.3 }
-      for (let day = 0; day <= 31; day++) {
+      for (let day = 0; day < 60; day++) {
         const trend = 1 + Math.min(day, 14) * 0.025
         for (const hour of HOURS) {
           if (day === 0 && hour > NOW_HOUR) continue

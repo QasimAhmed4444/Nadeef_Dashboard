@@ -10,7 +10,7 @@ export default function Upload() {
   const input = useRef(null)
   const [file, setFile] = useState(null)
   const [over, setOver] = useState(false)
-  const [camera, setCamera] = useState('Camera 01')
+  const [camera, setCamera] = useState('Camera 1')
   const [error, setError] = useState('')
 
   const pick = (f) => {
@@ -20,7 +20,7 @@ export default function Upload() {
     setFile({ name: f.name, size: (f.size / 1048576).toFixed(1) + ' MB', url: URL.createObjectURL(f) })
   }
   const start = () => {
-    addVideo({ name: file.name, camera, branch: 'Karak 1', uploaded: 'Just now', daysAgo: 0, length: '0:30', status: 'processing', progress: 0, src: file.url || SAMPLE_VIDEO })
+    addVideo({ name: file.name, camera, branch: 'Taiba Center', uploaded: 'Just now', daysAgo: 0, length: '0:30', status: 'processing', progress: 0, src: file.url || SAMPLE_VIDEO })
     toast('Uploaded. Checking has started.')
     nav('/videos')
   }
@@ -32,8 +32,8 @@ export default function Upload() {
       <section className="card" style={{ padding: 24, gap: 20 }}>
         <div className="row">
           <label className="stack-field" style={{ flex: '1 1 200px' }}>Company<select>{companies.map((c) => <option key={c.id}>{c.name}</option>)}</select></label>
-          <label className="stack-field" style={{ flex: '1 1 200px' }}>Branch<select><option>Karak 1</option></select></label>
-          <label className="stack-field" style={{ flex: '1 1 200px' }}>Camera<select value={camera} onChange={(e) => setCamera(e.target.value)}>{['Camera 01', 'Camera 02', 'Camera 03', 'Camera 04'].map((c) => <option key={c}>{c}</option>)}</select></label>
+          <label className="stack-field" style={{ flex: '1 1 200px' }}>Branch<select><option>Taiba Center</option></select></label>
+          <label className="stack-field" style={{ flex: '1 1 200px' }}>Camera<select value={camera} onChange={(e) => setCamera(e.target.value)}>{['Camera 1', 'Camera 2', 'Camera 3', 'Camera 4'].map((c) => <option key={c}>{c}</option>)}</select></label>
         </div>
 
         <input ref={input} type="file" accept="video/mp4,video/quicktime,.mp4,.mov" hidden onChange={(e) => pick(e.target.files[0])} />
@@ -53,7 +53,7 @@ export default function Upload() {
           <>
             <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
               <video src={file.url} muted style={{ width: 120, height: 68, borderRadius: 8, background: '#23282D', objectFit: 'cover' }} />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, flex: 1 }}><span className="ellipsis" style={{ fontSize: 15, fontWeight: 600 }}>{file.name}</span><span className="t13 muted">{file.size} · {camera} · Karak 1</span></div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, flex: 1 }}><span className="ellipsis" style={{ fontSize: 15, fontWeight: 600 }}>{file.name}</span><span className="t13 muted">{file.size} · {camera} · Taiba Center</span></div>
               <button className="btn ghost sm" onClick={() => setFile(null)}>Change</button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
