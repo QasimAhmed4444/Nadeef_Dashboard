@@ -116,7 +116,7 @@ export default function Videos() {
     <>
       <header className="vd-head">
         <div>
-          <h1>Videos</h1>
+          <h1>Live Cameras</h1>
           <p>{tab === 'live' ? 'Watch your kitchen cameras live. The AI checks gloves, masks and hair covers every few seconds.' : 'Every clip uploaded from your kitchen cameras. Open one to watch it with the boxes drawn.'}</p>
         </div>
         <div className="vd-right">

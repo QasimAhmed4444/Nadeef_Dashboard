@@ -33,9 +33,23 @@ export function StoreProvider({ children }) {
     return () => clearInterval(t)
   }, [])
 
+  const [adminPass, setAdminPass] = useState(DEMO_LOGIN.password)
+  const [profile, setProfile] = useState({ name: 'Demo Admin', email: DEMO_LOGIN.email, phone: '+966 50 000 0000', role: 'Super admin' })
+  const [managers, setManagers] = useState([
+    { id: 'm1', name: 'Faisal Al-Harbi', email: 'faisal.manager@example.com', phone: '+966 55 111 2201', branches: ['md-taiba', 'md-taqwa'], status: 'Active', last: 'Today, 9:12 AM' },
+    { id: 'm2', name: 'Omar Siddiqui', email: 'omar.manager@example.com', phone: '+966 55 111 2202', branches: ['md-rowdah'], status: 'Active', last: 'Yesterday, 6:40 PM' },
+    { id: 'm3', name: 'Yousef Qahtani', email: 'yousef.manager@example.com', phone: '+966 55 111 2203', branches: ['mk-hira', 'mk-noor'], status: 'Active', last: 'Dec 11, 2:05 PM' },
+    { id: 'm4', name: 'Bilal Rahman', email: 'bilal.manager@example.com', phone: '+966 55 111 2204', branches: ['md-ghamama', 'md-badaah'], status: 'Invited', last: 'Never' },
+  ])
+  const changeOwnPassword = (current, next) => {
+    if (current !== adminPass) return 'Your current password is not right.'
+    setAdminPass(next)
+    return null
+  }
+
   const login = (email, password) => {
-    if (email.trim().toLowerCase() === DEMO_LOGIN.email && password === DEMO_LOGIN.password) {
-      const u = { email: DEMO_LOGIN.email, name: 'Demo Admin' }
+    if (email.trim().toLowerCase() === profile.email.toLowerCase() && password === adminPass) {
+      const u = { email: profile.email, name: profile.name }
       setUser(u)
       return true
     }
@@ -53,7 +67,7 @@ export function StoreProvider({ children }) {
   const resetReview = () => { setReview(seedReview); setReviewed(0) }
 
   const value = {
-    user, login, logout, toasts, toast,
+    user, setUser, login, logout, toasts, toast, profile, setProfile, managers, setManagers, changeOwnPassword,
     videos, addVideo, deleteVideo, retryVideo,
     problems, setProblemStatus,
     review, reviewed, answerReview, resetReview,

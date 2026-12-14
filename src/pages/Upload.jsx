@@ -27,7 +27,7 @@ export default function Upload() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 860 }}>
-      <nav aria-label="Breadcrumb" className="t14 muted" style={{ display: 'flex', gap: 8 }}><Link to="/videos" style={{ fontWeight: 500 }}>Videos</Link><span aria-hidden="true">/</span><span>Upload</span></nav>
+      <nav aria-label="Breadcrumb" className="t14 muted" style={{ display: 'flex', gap: 8 }}><Link to="/videos?tab=recordings" style={{ fontWeight: 500 }}>Live Cameras</Link><span aria-hidden="true">/</span><span>Upload</span></nav>
       <header><h1>Upload a video</h1><p className="sub muted" style={{ marginTop: 6 }}>Pick a clip from one of the kitchen cameras. We check it for gloves, masks and hair covers.</p></header>
       <section className="card" style={{ padding: 24, gap: 20 }}>
         <div className="row">

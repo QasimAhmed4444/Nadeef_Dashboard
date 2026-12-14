@@ -4,6 +4,7 @@ import Layout from './components/Layout.jsx'
 import { Toasts } from './components/ui.jsx'
 import Login from './pages/Login.jsx'
 import Overview from './pages/Overview.jsx'
+import Settings from './pages/Settings.jsx'
 import Videos from './pages/Videos.jsx'
 import Player from './pages/Player.jsx'
 import Problems from './pages/Problems.jsx'
@@ -25,6 +26,7 @@ export default function App() {
         <Route element={<Protected><Layout /></Protected>}>
           <Route path="/" element={<Overview />} />
           <Route path="/videos" element={<Videos />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="/videos/upload" element={<Upload />} />
           <Route path="/videos/:id" element={<Player />} />
           <Route path="/problems" element={<Problems />} />

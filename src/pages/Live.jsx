@@ -112,7 +112,8 @@ function Snap({ cam, person, type, size = 'sm' }) {
   if (!cam || !person) return <div className={'lv-snap ' + size} />
   const b = flipX(person.body, cam.mirror)
   const padv = person.body[3] * 0.15
-  const vb = [b[0] - padv, b[1] - padv, b[2] + padv * 2, Math.min(person.body[3] * 0.75, b[3]) + padv]
+  const vw = b[2] + padv * 2, vh = Math.min(person.body[3] * 0.75, b[3]) + padv
+  const vb = [Math.max(0, Math.min(IMG.w - vw, b[0] - padv)), Math.max(0, b[1] - padv), vw, vh]
   const g = gearBoxes(person)
   const hb = flipX(type === 'noHairnet' ? g.hair : type === 'noGlove' ? g.glove[0] : g.mask, cam.mirror)
   return (
@@ -120,6 +121,30 @@ function Snap({ cam, person, type, size = 'sm' }) {
       <g transform={cam.mirror ? `translate(${IMG.w},0) scale(-1,1)` : undefined}><image href={IMG.src} width={IMG.w} height={IMG.h} /></g>
       <rect x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} fill="none" stroke={TYPE_COLOR[type]} strokeWidth={vb[2] / 60} rx={vb[2] / 80} />
     </svg>
+  )
+}
+
+// Short moving clip around the event, for the details panel.
+function Clip({ cam, person, type, now }) {
+  if (!cam || !person) return <div className="lv-clip" />
+  const b = flipX(person.body, cam.mirror)
+  const cx = b[0] + b[2] / 2, cy = person.head[1] + person.body[3] * 0.12
+  const w = Math.min(IMG.w, Math.max(220, b[2] * 2.6)), h = w * 9 / 16
+  const x = Math.max(0, Math.min(IMG.w - w, cx - w / 2)), y = Math.max(0, Math.min(IMG.h - h, cy - h / 2))
+  const g = gearBoxes(person)
+  const hb = flipX(type === 'noHairnet' ? g.hair : type === 'noGlove' ? g.glove[0] : g.mask, cam.mirror)
+  const sw = w / 240
+  return (
+    <div className="lv-clip">
+      <svg className="lv-svg" viewBox={`${x} ${y} ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-label="Event clip">
+        <g transform={cam.mirror ? `translate(${IMG.w},0) scale(-1,1)` : undefined} style={{ filter: cam.look || undefined }}><image href={IMG.src} width={IMG.w} height={IMG.h} /></g>
+        <rect x={b[0]} y={b[1]} width={b[2]} height={b[3]} fill="none" stroke="rgba(255,255,255,.75)" strokeWidth={sw} rx={sw * 2} />
+        <g className="lv-hit"><rect x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} fill="rgba(229,72,77,.15)" stroke={TYPE_COLOR[type]} strokeWidth={sw * 2} rx={sw * 2} /></g>
+      </svg>
+      <div className="lv-grain" />
+      <span className="lv-clip-tag"><i />Replay · {cam.name}</span>
+      <span className="lv-clip-time">{clock(now)}</span>
+    </div>
   )
 }
 
@@ -261,7 +286,7 @@ export default function Live() {
   const tiles = cams.slice(page * PAGE, page * PAGE + PAGE)
   const multi = scopeBranches.length > 1
   const openCount = list.filter((e) => e.status === 'Open').length
-  const openEvent = (id) => { setSel(id); setSide('detail') }
+  const openEvent = (id) => { setSel(id); setSide('detail'); const ev = events.find((x) => x.id === id); if (ev) pickCam(ev.cam) }
 
   return (
     <div className="lv">
@@ -277,10 +302,6 @@ export default function Live() {
             </select>
           </label>
           <CameraPicker cams={cams} value={mainKey} onChange={pickCam} />
-        </div>
-        <div className="lv-stats">
-          <span><b>{cams.length}</b> cameras live</span>
-          <span><b>{openCount}</b> open events</span>
         </div>
       </div>
 
@@ -330,24 +351,24 @@ export default function Live() {
             </ul>
           ) : current ? (
             <div className="lv-detail">
-              <div className="lv-detail-top">
+              <Clip cam={camOf(current.cam)} person={personOf(current)} type={current.type} now={now} />
+              <div className="lv-detail-row">
                 <span className="lv-type" style={{ background: TYPE_COLOR[current.type] }}>{LABELS[current.type].name}</span>
                 <span className={'lv-status ' + current.status.toLowerCase()}>{current.status}</span>
-                <Snap cam={camOf(current.cam)} person={personOf(current)} type={current.type} size="md" />
               </div>
-              <dl className="lv-dl">
+              <p className="lv-msg">{MSG[current.type](current.person)} AI is {current.conf}% sure.</p>
+              <dl className="lv-dl grid">
                 <div><dt>Event ID</dt><dd className="mono">{current.id}</dd></div>
-                <div><dt>Detected</dt><dd>{dateStr(new Date(current.t))} · {clock(new Date(current.t))}</dd></div>
-                <div><dt>Location</dt><dd>{camOf(current.cam)?.branch.name} · {camOf(current.cam)?.name} · {camOf(current.cam)?.area}</dd></div>
-                <div><dt>Message</dt><dd>{MSG[current.type](current.person)} AI is {current.conf}% sure.</dd></div>
+                <div><dt>Detected</dt><dd>{clock(new Date(current.t))} · {ago(current.t, now)}</dd></div>
+                <div><dt>Branch</dt><dd>{camOf(current.cam)?.branch.name}</dd></div>
+                <div><dt>Camera</dt><dd>{camOf(current.cam)?.name} · {camOf(current.cam)?.area}</dd></div>
               </dl>
-              <textarea className="lv-note" placeholder="Add a note…" value={current.note} onChange={(e) => update(current.id, { note: e.target.value })} />
+              <input className="lv-note" placeholder="Add a note…" value={current.note} onChange={(e) => update(current.id, { note: e.target.value })} />
               <div className="lv-detail-actions">
-                <button onClick={() => pickCam(current.cam)}>View camera</button>
+                <button onClick={() => setSide('events')}>‹ Events</button>
                 <Link to="/videos/v1?t=21">Watch clip</Link>
                 <button className="primary" disabled={current.status === 'Resolved'} onClick={() => { update(current.id, { status: 'Resolved' }); toast('Marked as resolved') }}>{current.status === 'Resolved' ? 'Resolved' : 'Resolve'}</button>
               </div>
-              <button className="lv-back" onClick={() => setSide('events')}>‹ Back to events</button>
             </div>
           ) : <p className="lv-empty">Pick an event to see its details.</p>}
         </section>

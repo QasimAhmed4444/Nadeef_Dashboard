@@ -89,7 +89,7 @@ export default function Player() {
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="t14 muted" style={{ display: 'flex', gap: 8, minWidth: 0 }}><Link to="/videos" style={{ fontWeight: 500 }}>Videos</Link><span aria-hidden="true">/</span><span className="ellipsis">{video.name}</span></nav>
+      <nav aria-label="Breadcrumb" className="t14 muted" style={{ display: 'flex', gap: 8, minWidth: 0 }}><Link to="/videos?tab=recordings" style={{ fontWeight: 500 }}>Live Cameras</Link><span aria-hidden="true">/</span><span className="ellipsis">{video.name}</span></nav>
       <header className="page-head">
         <div style={{ minWidth: 0 }}>
           <h1 className="ellipsis" style={{ fontSize: 24, maxWidth: 760 }} title={video.name}>{video.name}</h1>
