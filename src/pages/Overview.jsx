@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useStore, fmt } from '../data/store.jsx'
 import { LABELS, PROBLEM_TYPES } from '../data/seed.js'
 import { CITIES, BRANCHES, PERIODS, cameraNames, filterRows, summarize, trend, SEED_ALERTS } from '../data/analytics.js'
-import { AreaSpark, TrendChart, Donut, StackedColumns } from '../components/dashCharts.jsx'
+import { TrendChart, Donut, StackedColumns } from '../components/dashCharts.jsx'
 
 // Calm palette: slate, gold, sand, steel, clay.
 const C = { slate: '#3E4C5E', gold: '#C9A45C', sand: '#E2D2B8', steel: '#93A3B5', clay: '#C49A8A', ink: '#2F3B4C' }
@@ -141,14 +141,13 @@ export default function Overview() {
         {cards.map((c) => {
           const body = (
             <>
-              <span className="lux-kpi-icon"><Ico d={c.icon} size={22} w={1.6} /></span>
+              <span className="lux-kpi-icon"><Ico d={c.icon} size={30} w={1.6} /></span>
               <span className="lux-kpi-label">{c.label}</span>
               <span className="lux-kpi-value">{c.value}</span>
               <span className="lux-kpi-foot">{c.change}<em>{c.note || VS[period]}</em></span>
-              <AreaSpark values={c.spark} color={c.dark ? '#E2D2B8' : C.gold} height={34} />
             </>
           )
-          const cls = 'lux-kpi' + (c.dark ? ' dark' : '')
+          const cls = 'lux-kpi'
           if (c.to) return <Link key={c.key} to={c.to} className={cls + ' link'}>{body}</Link>
           if (c.onClick) return <button key={c.key} className={cls + ' link'} onClick={c.onClick}>{body}</button>
           return <div key={c.key} className={cls}>{body}</div>

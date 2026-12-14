@@ -368,3 +368,14 @@ p { margin: 0; }
 .lux-sel select { font-size: 14px; color: #14213D; }
 .lux-sel span { color: #6B7280; }
 .lux-filters { gap: 12px; }
+
+/* premium navy KPI cards */
+.lux-kpi, .lux-kpi.dark { position: relative; overflow: hidden; gap: 2px; padding: 18px 20px 16px; border: 0; border-radius: 18px; color: #fff; background: linear-gradient(160deg, #1B4382 0%, #0F2E5E 55%, #0B2450 100%); box-shadow: 0 10px 24px rgba(11,36,80,.18), inset 0 1px 0 rgba(255,255,255,.08); }
+.lux-kpi::after { content: ''; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.10), rgba(255,255,255,0) 70%); pointer-events: none; }
+.lux-kpi.link:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(11,36,80,.26); color: #fff; }
+.lux-kpi-icon, .lux-kpi.dark .lux-kpi-icon { color: #fff; margin-bottom: 12px; display: inline-flex; }
+.lux-kpi-label, .lux-kpi.dark .lux-kpi-label { font-size: 15px; font-weight: 600; color: #fff; opacity: .95; }
+.lux-kpi-value { font-size: clamp(26px, 2vw, 32px); font-weight: 800; color: #fff; letter-spacing: -0.02em; margin-top: 2px; }
+.lux-kpi-foot { margin: 6px 0 0; font-size: 12px; }
+.lux-kpi-foot em, .lux-kpi.dark .lux-kpi-foot em { color: rgba(255,255,255,.65); }
+.lux-kpi .lux-change.up { color: #86EFAC; } .lux-kpi .lux-change.down { color: #FDA4AF; }
