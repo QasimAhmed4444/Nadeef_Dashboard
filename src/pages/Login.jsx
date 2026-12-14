@@ -44,7 +44,7 @@ export default function Login() {
       <section className="showcase" aria-label="What Nadeef does">
         <div className="yellow">
           <ClientLogo />
-          <h1>Your kitchen cameras, now checking every glove, mask and hairnet.</h1>
+          <h1>Our kitchen cameras, now checking every glove, mask and hairnet.</h1>
           <ul className="feat">
             {FEATURES.map(([label, icon]) => (
               <li key={label}>
