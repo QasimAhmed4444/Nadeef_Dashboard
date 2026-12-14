@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useStore, fmt } from '../data/store.jsx'
 import { LABELS, PROBLEM_TYPES } from '../data/seed.js'
 import { CITIES, BRANCHES, PERIODS, cameraNames, filterRows, summarize, trend, SEED_ALERTS } from '../data/analytics.js'
-import { TrendChart, Donut, StackedColumns } from '../components/dashCharts.jsx'
+import { Donut } from '../components/dashCharts.jsx'
 import { Sparkline } from '../components/charts.jsx'
 
 // Calm palette: slate, gold, sand, steel, clay.
@@ -239,41 +239,6 @@ export default function Overview() {
         </div>
       </section>
 
-      <div className="lux-row r-3">
-        <section className="lux-card">
-          <div className="lux-card-head"><h2><Ico d={ICONS.bars} size={18} />Problems by {unitWord.toLowerCase()}</h2></div>
-          <StackedColumns
-            groups={d.perUnit.map((u) => ({ key: u.key, name: u.name, sub: branchObj ? '' : u.sub, values: u.s.byType }))}
-            keys={PROBLEM_TYPES.map((t) => ({ key: t, name: LABELS[t].name, color: TYPE_COLOR[t] }))}
-            onPick={pickUnit} selected={branchObj ? (camera !== 'all' ? camera : null) : null} height={250}
-          />
-          <div className="lux-legend">{PROBLEM_TYPES.map((t) => <span key={t}><i style={{ background: TYPE_COLOR[t] }} />{LABELS[t].name}</span>)}</div>
-        </section>
-
-        <section className="lux-card">
-          <div className="lux-card-head">
-            <h2><Ico d={ICONS.trend} size={18} />Compliance trend</h2>
-            <div className="lux-pills">
-              {[['overall', 'Overall'], ...GEAR3.map((g) => [g.id, g.name])].map(([k, l]) => <button key={k} className={metric === k ? 'on' : ''} onClick={() => setMetric(k)}>{l}</button>)}
-            </div>
-          </div>
-          <p className="lux-sub">Average {avg.toFixed(1)}% · target {TARGET}% · {scope}</p>
-          <TrendChart data={series} valueKey="v" color={metricColor} label="Compliance" target={TARGET} height={220} />
-        </section>
-
-        <section className="lux-card">
-          <div className="lux-card-head"><h2><Ico d={ICONS.bolt} size={18} />Quick actions</h2></div>
-          <div className="lux-quick">
-            <Link to="/videos/upload"><Ico d={ICONS.upload} />Upload video<Ico d={ICONS.chev} size={16} /></Link>
-            <Link to="/review"><Ico d={ICONS.review} />Open review queue<Ico d={ICONS.chev} size={16} /></Link>
-            <Link to="/problems"><Ico d={ICONS.report} />View all problems<Ico d={ICONS.chev} size={16} /></Link>
-            <Link to="/admin"><Ico d={ICONS.cam} />Manage cameras<Ico d={ICONS.chev} size={16} /></Link>
-          </div>
-          <div className="lux-quote">
-            <p>Clean kitchens<br />build loyal guests</p>
-          </div>
-        </section>
-      </div>
     </div>
   )
 }
