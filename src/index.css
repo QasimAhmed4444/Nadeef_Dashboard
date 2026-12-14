@@ -408,3 +408,15 @@ p { margin: 0; }
 .lux-actions a, .lux-actions button { height: 28px; padding: 0 10px; font-size: 12px; }
 .lux-quote p { font-size: 17px; }
 .nav-link { min-height: 40px; padding: 8px 12px; font-size: 13.5px; }
+
+/* concise KPI: icon beside label, six in a row on most screens */
+.lux-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .lux-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .lux-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lux-kpi, .lux-kpi.dark { padding: 12px 14px; }
+.lux-kpi-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; min-width: 0; }
+.lux-kpi-icon, .lux-kpi.dark .lux-kpi-icon { width: 26px; height: 26px; margin: 0; flex: none; border-radius: 7px; }
+.lux-kpi-label, .lux-kpi.dark .lux-kpi-label { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lux-kpi-value { font-size: 21px; margin-top: 0; line-height: 1.15; }
+.lux-kpi-foot { margin-top: 3px; font-size: 11px; gap: 4px; white-space: nowrap; overflow: hidden; }
+.lux-kpi-foot em { overflow: hidden; text-overflow: ellipsis; }

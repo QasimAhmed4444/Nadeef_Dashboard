@@ -141,8 +141,7 @@ export default function Overview() {
         {cards.map((c) => {
           const body = (
             <>
-              <span className="lux-kpi-icon"><Ico d={c.icon} size={18} w={1.8} /></span>
-              <span className="lux-kpi-label">{c.label}</span>
+              <span className="lux-kpi-top"><span className="lux-kpi-icon"><Ico d={c.icon} size={16} w={1.9} /></span><span className="lux-kpi-label">{c.label}</span></span>
               <span className="lux-kpi-value">{c.value}</span>
               <span className="lux-kpi-foot">{c.change}<em>{c.note || VS[period]}</em></span>
             </>
