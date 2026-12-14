@@ -186,7 +186,7 @@ export default function Overview() {
 
       <div className="lux-row r-2-1">
         <section className="lux-card">
-          <div className="lux-card-head"><h2><Ico d={ICONS.branch} size={18} />Compliance by {unitWord.toLowerCase()}</h2></div>
+          <div className="lux-card-head"><h2>Compliance by {unitWord.toLowerCase()}</h2></div>
           <div className="lux-rank">
             {ranked.map((u, i) => {
               const v = u.s.overall
@@ -207,16 +207,15 @@ export default function Overview() {
         </section>
 
         <section className="lux-card">
-          <div className="lux-card-head"><h2><Ico d={ICONS.donut} size={18} />Problems by type</h2></div>
+          <div className="lux-card-head"><h2>Problems by type</h2></div>
           <div className="lux-donut">
-            <Donut parts={typeParts} centerLabel="Total problems" size={176} thickness={26} />
+            <Donut parts={typeParts} centerLabel="Total problems" size={150} thickness={22} />
             <ul>
               {typeParts.map((t) => (
                 <li key={t.key}><Link to={`/problems?type=${t.key}`}><i style={{ background: t.color }} /><span>{t.name}</span><b>{t.value.toLocaleString()}</b><em>{Math.round((t.value / typeTotal) * 100)}%</em></Link></li>
               ))}
             </ul>
           </div>
-          <p className="lux-insight"><Ico d={ICONS.bolt} size={14} /><span><b>{typeParts[0].name}</b> is the top problem · {Math.round((typeParts[0].value / typeTotal) * 100)}% of all</span></p>
         </section>
       </div>
 
