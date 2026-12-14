@@ -6,8 +6,8 @@ import Avatar from './Avatar.jsx'
 const items = [
   ['overview', 'Dashboard', '/'],
   ['live', 'Live Cameras', '/videos'],
+  ['bell', 'Alerts', '/alerts'],
   ['admin', 'Admin', '/admin'],
-  ['settings', 'Settings', '/settings'],
 ]
 
 export default function Layout() {
@@ -25,19 +25,16 @@ export default function Layout() {
             </NavLink>
           ))}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span className="small-label" style={{ padding: '0 12px 4px' }}>Coming soon</span>
-          {[['bell', 'Alerts']].map(([i, l]) => (
-            <button key={l} className="nav-soon" style={{ border: 0, background: 'transparent', textAlign: 'left' }} onClick={() => toast(l + ' is coming soon')}><Icon name={i} />{l}</button>
-          ))}
+        <div className="nav-bottom">
+          <NavLink to="/settings" className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}><Icon name="settings" /><span style={{ flex: 1 }}>Settings</span></NavLink>
+          <button className="nav-link nav-out" onClick={() => { logout(); nav('/login') }}><Icon name="logout" /><span style={{ flex: 1 }}>Log out</span></button>
         </div>
-        <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 10, padding: '12px 8px 0', borderTop: '1px solid var(--line-2)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 8px 0', borderTop: '1px solid var(--line-2)' }}>
           <Avatar seed="admin-self" photo={profile.photo} size={34} alt={profile.name} />
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
             <NavLink to="/settings" className="t14 ellipsis" style={{ fontWeight: 600, color: 'inherit', textDecoration: 'none' }}>{user?.name}</NavLink>
             <span className="t12 muted ellipsis">{user?.email}</span>
           </div>
-          <button className="icon-btn" aria-label="Sign out" title="Sign out" onClick={() => { logout(); nav('/login') }}><Icon name="logout" /></button>
         </div>
       </nav>
       <main className="main"><Outlet /></main>

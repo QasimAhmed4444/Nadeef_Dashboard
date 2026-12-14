@@ -37,7 +37,7 @@ export default function Problems() {
   return (
     <>
       <header className="page-head">
-        <div><h1>Problems</h1><p className="sub">Every problem from every video. One counts only when it lasts most of 3 seconds.</p></div>
+        <div><h1>Problems</h1><p className="sub">Every problem found in saved videos.</p></div>
         <button className="btn" onClick={exportCsv}>Copy CSV</button>
       </header>
 

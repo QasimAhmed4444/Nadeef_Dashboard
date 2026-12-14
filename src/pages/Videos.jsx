@@ -70,7 +70,6 @@ export function Recordings() {
         <label className="lux-sel date"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 5h16v16H4zM4 10h16M9 3v4M15 3v4" /></svg>
           <select value={period} onChange={(e) => setPeriod(e.target.value)} aria-label="Period">{REC_PERIODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         </label>
-        <span className="rc-total">{list.length} {list.length === 1 ? 'video' : 'videos'}</span>
       </div>
 
       <div className="rc-grid">
@@ -129,7 +128,7 @@ export default function Videos() {
       <header className="vd-head">
         <div>
           <h1>Live Cameras</h1>
-          <p>{tab === 'live' ? 'Watch your kitchen cameras live. The AI checks gloves, masks and hair covers every few seconds.' : 'Every clip uploaded from your kitchen cameras. Open one to watch it with the boxes drawn.'}</p>
+          <p>{tab === 'live' ? 'Live view of every kitchen camera, checked by AI for gloves, masks and hair covers.' : 'Saved clips with the AI boxes drawn on them.'}</p>
         </div>
         <div className="vd-right">
           <div className="lux-pills vd-tabs" role="tablist">

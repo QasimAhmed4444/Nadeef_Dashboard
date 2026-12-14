@@ -7,8 +7,8 @@ import { IMG, VIEWS, VIEW_ORDER, peopleIn, gearBoxes, flipX } from '../data/kitc
 
 const LOOKS = ['', 'contrast(1.08) saturate(.9)', 'brightness(.94) saturate(.85)', 'contrast(1.05) brightness(1.04)', 'saturate(.8) brightness(.97)']
 const TYPES = ['noGlove', 'noMask', 'maskWrong', 'noHairnet']
-const TYPE_COLOR = { noGlove: '#E5484D', noMask: '#E5484D', maskWrong: '#E08A00', noHairnet: '#E5484D' }
-const MSG = {
+export const TYPE_COLOR = { noGlove: '#E5484D', noMask: '#E5484D', maskWrong: '#E08A00', noHairnet: '#E5484D' }
+export const MSG = {
   noGlove: (p) => `${p} is handling food without gloves.`,
   noMask: (p) => `${p} is not wearing a mask near open food.`,
   maskWrong: (p) => `${p} has the mask below the nose.`,
@@ -32,7 +32,7 @@ function branchCams(branch) {
     return { key: branch.id + '|' + name, name, branch, area: v.area, view: v.box, mirror: (bi + j) % 3 === 1, look: LOOKS[(bi + j) % LOOKS.length], people }
   })
 }
-const ALL_CAMS = BRANCHES.flatMap(branchCams)
+export const ALL_CAMS = BRANCHES.flatMap(branchCams)
 
 function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, showBranch, branchTile }) {
   const ref = useRef(null)
@@ -108,7 +108,7 @@ function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, sho
 }
 
 // Small still around one person, for event thumbnails.
-function Snap({ cam, person, type, size = 'sm' }) {
+export function Snap({ cam, person, type, size = 'sm' }) {
   if (!cam || !person) return <div className={'lv-snap ' + size} />
   const b = flipX(person.body, cam.mirror)
   const padv = person.body[3] * 0.15
@@ -125,7 +125,7 @@ function Snap({ cam, person, type, size = 'sm' }) {
 }
 
 // Short moving clip around the event, for the details panel.
-function Clip({ cam, person, type, now }) {
+export function Clip({ cam, person, type, now }) {
   if (!cam || !person) return <div className="lv-clip" />
   const b = flipX(person.body, cam.mirror)
   const cx = b[0] + b[2] / 2, cy = person.head[1] + person.body[3] * 0.12
@@ -321,14 +321,16 @@ export default function Live() {
 
       <div className="lv-strip">
         <div className="lv-strip-head">
-          <h3>{multi ? `${cityObj.name} · all branches` : scopeBranches[0].name}</h3>
-          <div className="lv-pager">
-            <span>{multi ? `${pool.length} branches` : `${pool.length} cameras`}{pages > 1 ? ` · ${page * PAGE + 1}–${Math.min(pool.length, page * PAGE + PAGE)}` : ''}</span>
-            {pages > 1 && <>
+          <div className="lv-strip-title">
+            <h3>{multi ? `${cityObj.name} · all branches` : scopeBranches[0].name}</h3>
+            <span>{multi ? `${pool.length} branches · 1 camera each` : `${pool.length} cameras`}{pages > 1 ? ` · showing ${page * PAGE + 1}–${Math.min(pool.length, page * PAGE + PAGE)}` : ''}</span>
+          </div>
+          {pages > 1 && (
+            <div className="lv-pager">
               <button aria-label="Previous" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>‹</button>
               <button aria-label="Next" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>›</button>
-            </>}
-          </div>
+            </div>
+          )}
         </div>
         <div className="lv-tiles">
           {tiles.map((c) => <Feed key={c.key} cam={c} det={det[c.key]} now={now} onPick={() => setMain(c.key)} selected={c.key === mainKey} showBranch={multi} branchTile={multi} />)}
@@ -373,11 +375,14 @@ export default function Live() {
                 <span className={'lv-status ' + current.status.toLowerCase()}>{current.status}</span>
               </div>
               <p className="lv-msg">{MSG[current.type](current.person)}</p>
+              <div className="lv-where">
+                <span><em>Branch</em><b>{camOf(current.cam)?.branch.name}</b></span>
+                <span><em>Camera</em><b>{camOf(current.cam)?.name}</b></span>
+                <span><em>Area</em><b>{camOf(current.cam)?.area}</b></span>
+              </div>
               <dl className="lv-dl grid">
                 <div><dt>Event ID</dt><dd className="mono">{current.id}</dd></div>
                 <div><dt>Detected</dt><dd>{clock(new Date(current.t))} · {ago(current.t, now)}</dd></div>
-                <div><dt>Branch</dt><dd>{camOf(current.cam)?.branch.name}</dd></div>
-                <div><dt>Camera</dt><dd>{camOf(current.cam)?.name} · {camOf(current.cam)?.area}</dd></div>
               </dl>
               <input className="lv-note" placeholder="Add a note…" value={current.note} onChange={(e) => update(current.id, { note: e.target.value })} />
               <div className="lv-detail-actions">

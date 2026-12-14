@@ -26,10 +26,13 @@ export default function Admin() {
   const [form, setForm] = useState({})
 
   const allBranches = sites.flatMap((c) => c.branches.map((b) => ({ ...b, cityId: c.id, cityName: c.name })))
-  const sel = allBranches.find((b) => b.id === selId) || allBranches[0]
+  const sel = allBranches.find((b) => b.id === selId && (cityF === 'all' || b.cityId === cityF)) || allBranches.find((b) => cityF === 'all' || b.cityId === cityF)
   const shown = allBranches.filter((b) => (cityF === 'all' || b.cityId === cityF) && `${b.name} ${b.cityName}`.toLowerCase().includes(q.toLowerCase()))
-  const camCount = allBranches.reduce((s, b) => s + b.cameras.length, 0)
-  const offline = allBranches.reduce((s, b) => s + b.cameras.filter((c) => !c.online).length, 0)
+  const inCity = allBranches.filter((b) => cityF === 'all' || b.cityId === cityF)
+  const camCount = inCity.reduce((s, b) => s + b.cameras.length, 0)
+  const offline = inCity.reduce((s, b) => s + b.cameras.filter((c) => !c.online).length, 0)
+  const mgrCount = managers.filter((m) => m.branches.some((id) => inCity.some((b) => b.id === id))).length
+  const pickCity = (k) => { setCityF(k); const first = allBranches.find((b) => k === 'all' || b.cityId === k); if (first) setSelId(first.id) }
   const managersOf = (id) => managers.filter((m) => m.branches.includes(id))
 
   const editBranch = (id, fn) => setSites((ss) => ss.map((c) => ({ ...c, branches: c.branches.map((b) => (b.id === id ? fn(b) : b)) })))
@@ -63,7 +66,7 @@ export default function Admin() {
       </header>
 
       <div className="ad-stats">
-        {[['Cities', sites.length], ['Branches', allBranches.length], ['Cameras', camCount], ['Offline', offline]].map(([l, v]) => (
+        {[[cityF === 'all' ? 'Cities' : 'City', cityF === 'all' ? sites.length : sites.find((c) => c.id === cityF).name], ['Branches', inCity.length], ['Cameras', camCount], ['Managers', mgrCount], ['Offline', offline]].map(([l, v]) => (
           <div key={l} className={'ad-stat' + (l === 'Offline' && v ? ' warn' : '')}><span>{l}</span><b>{v}</b></div>
         ))}
       </div>
@@ -71,7 +74,7 @@ export default function Admin() {
       <div className="ad-main">
         <section className="ad-card ad-list">
           <div className="ad-pills">
-            {[['all', 'All'], ...sites.map((c) => [c.id, c.name])].map(([k, l]) => <button key={k} className={cityF === k ? 'on' : ''} onClick={() => setCityF(k)}>{l}</button>)}
+            {[['all', 'All'], ...sites.map((c) => [c.id, c.name])].map(([k, l]) => <button key={k} className={cityF === k ? 'on' : ''} onClick={() => pickCity(k)}>{l}</button>)}
           </div>
           <label className="lv-search"><Icon name="search" size={14} /><input placeholder="Search branch" value={q} onChange={(e) => setQ(e.target.value)} /></label>
           <ul>
