@@ -7,6 +7,7 @@ let html = readFileSync(file, 'utf8')
 const media = [
   ['./kitchen-cctv.jpg', 'image/jpeg'],
   ['./client-logo.png', 'image/png'],
+  ['./vertexa-logo.png', 'image/png'],
   ['./videos/sample-kitchen.mp4', 'video/mp4'],
 ]
 for (const [path, mime] of media) {

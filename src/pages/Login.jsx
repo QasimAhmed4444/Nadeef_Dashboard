@@ -27,7 +27,7 @@ export default function Login() {
       </section>
 
       <section className="login-col">
-        <div className="brand big">Vertexa AI</div>
+        <img className="vx-logo" src="./vertexa-logo.png" alt="Vertexa" />
         <form onSubmit={submit} noValidate className="login-card">
           <div className="form-head">
             <h2>Welcome back</h2>
