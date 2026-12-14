@@ -3,30 +3,8 @@ import { Link } from 'react-router-dom'
 import { useStore } from '../data/store.jsx'
 import { LABELS } from '../data/seed.js'
 import { CITIES, BRANCHES, cameraNames } from '../data/analytics.js'
+import { IMG, VIEWS, VIEW_ORDER, peopleIn, gearBoxes, flipX } from '../data/kitchen.js'
 
-// One kitchen photo (828 x 766) seen through different "cameras" (crops).
-const IMG = { src: './live/kitchen.jpg', w: 828, h: 766 }
-
-// People in the photo: body box, head centre + radius, hands.
-const PEOPLE = [
-  { id: 'P1', body: [26, 220, 104, 150], head: [70, 238, 17], hands: [[44, 312]] },
-  { id: 'P2', body: [6, 410, 146, 300], head: [62, 434, 27], hands: [[24, 535]] },
-  { id: 'P3', body: [333, 290, 112, 168], head: [378, 310, 21], hands: [[346, 396]] },
-  { id: 'P4', body: [416, 160, 86, 212], head: [463, 176, 16], hands: [[486, 236]] },
-  { id: 'P5', body: [513, 230, 98, 224], head: [556, 247, 16], hands: [[596, 326]] },
-  { id: 'P6', body: [333, 463, 190, 300], head: [428, 492, 34], hands: [[466, 612], [496, 650]] },
-  { id: 'P7', body: [700, 416, 128, 226], head: [774, 440, 29], hands: [[812, 536]] },
-]
-
-// Camera views (x, y, w, h) in image space, all 16:9.
-const VIEWS = [
-  { area: 'Prep line', box: [0, 150, 828, 466] },
-  { area: 'Cold prep', box: [0, 190, 470, 264] },
-  { area: 'Cooking line', box: [380, 130, 448, 252] },
-  { area: 'Front prep', box: [250, 440, 480, 270] },
-  { area: 'Grill station', box: [480, 330, 348, 196] },
-  { area: 'Wash area', box: [0, 380, 330, 186] },
-]
 const LOOKS = ['', 'contrast(1.08) saturate(.9)', 'brightness(.94) saturate(.85)', 'contrast(1.05) brightness(1.04)', 'saturate(.8) brightness(.97)']
 const TYPES = ['noGlove', 'noMask', 'maskWrong', 'noHairnet']
 const TYPE_COLOR = { noGlove: '#E5484D', noMask: '#E5484D', maskWrong: '#E08A00', noHairnet: '#E5484D' }
@@ -36,38 +14,27 @@ const MSG = {
   maskWrong: (p) => `${p} has the mask below the nose.`,
   noHairnet: (p) => `${p} has no hair cover on.`,
 }
+const PAGE = 4
 
 const pad = (n) => String(n).padStart(2, '0')
 const clock = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
 const dateStr = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 const ago = (t, now) => { const s = Math.max(0, Math.round((now - t) / 1000)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} h ago` }
-
 function rng(seed) { let s = seed % 2147483647 || 7; return () => (s = (s * 16807) % 2147483647) / 2147483647 }
 
-// Build the 5 cameras of a branch: each gets a view, mirror and colour look.
+// Every camera of a branch gets a view of the kitchen, a mirror flag and a colour look.
 function branchCams(branch) {
   const bi = BRANCHES.findIndex((b) => b.id === branch.id)
   return cameraNames(branch).map((name, j) => {
-    const v = VIEWS[(bi * 2 + j) % VIEWS.length]
-    const mirror = (bi + j) % 3 === 1
-    const [x, y, w, h] = v.box
-    const people = PEOPLE.filter((p) => p.head[0] > x + 6 && p.head[0] < x + w - 6 && p.head[1] > y + 6 && p.head[1] < y + h - 6)
-    return { key: name, name, area: v.area, view: v.box, mirror, look: LOOKS[(bi + j) % LOOKS.length], people }
+    const vk = VIEW_ORDER[(bi * 2 + j) % VIEW_ORDER.length]
+    const v = VIEWS[vk]
+    const people = peopleIn(v.box).map((p, i) => ({ ...p, tag: 'P' + (i + 1) }))
+    return { key: branch.id + '|' + name, name, branch, area: v.area, view: v.box, mirror: (bi + j) % 3 === 1, look: LOOKS[(bi + j) % LOOKS.length], people }
   })
 }
+const ALL_CAMS = BRANCHES.flatMap(branchCams)
 
-// Gear boxes for one person, in image space.
-function gearBoxes(p) {
-  const [hx, hy, r] = p.head
-  return {
-    hair: [hx - r * 0.95, hy - r * 1.05, r * 1.9, r * 1.0],
-    mask: [hx - r * 0.7, hy + r * 0.05, r * 1.4, r * 0.85],
-    glove: p.hands.map(([x, y]) => [x - r * 0.75, y - r * 0.6, r * 1.5, r * 1.2]),
-  }
-}
-const flipX = (b, mirror) => (mirror ? [IMG.w - b[0] - b[2], b[1], b[2], b[3]] : b)
-
-function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, label }) {
+function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, showBranch }) {
   const ref = useRef(null)
   const [x, y, w, h] = cam.view
   const fs = w / (big ? 64 : 40)
@@ -90,10 +57,12 @@ function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, lab
     )
   }
   const full = () => { const el = ref.current; if (!el) return; document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen?.() }
+  const issues = Object.keys(viol).length
 
   return (
     <div ref={ref} className={'lv-feed' + (big ? ' big' : '') + (selected ? ' on' : '')} onClick={onPick} role={onPick ? 'button' : undefined} tabIndex={onPick ? 0 : undefined}
-      onKeyDown={(e) => onPick && (e.key === 'Enter' || e.key === ' ') && onPick()}>
+      aria-label={onPick ? `Show ${cam.branch.name} ${cam.name} large` : undefined}
+      onKeyDown={(e) => { if (onPick && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onPick() } }}>
       <svg className={'lv-svg' + (paused ? ' paused' : '')} viewBox={`${x} ${y} ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-label={`${cam.name} live view`}>
         <g transform={cam.mirror ? `translate(${IMG.w},0) scale(-1,1)` : undefined} style={{ filter: cam.look || undefined }}>
           <image href={IMG.src} width={IMG.w} height={IMG.h} />
@@ -101,19 +70,16 @@ function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, lab
         <g key={det?.tick} className="lv-boxes">
           {cam.people.map((p, i) => {
             const g = gearBoxes(p)
-            const v = viol[p.id]
+            const v = viol[p.tag]
             const k = i * 10
-            const body = flipX(p.body, cam.mirror)
-            const out = [box(body, v ? '#E5484D' : 'rgba(255,255,255,.7)', p.id, k, false)]
             const conf = (base) => Math.min(99, base + ((det?.tick || 0) * 7 + i * 3) % 6)
-            if (v === 'noHairnet') out.push(box(flipX(g.hair, cam.mirror), '#E5484D', `No hairnet ${conf(78)}%`, k + 2, true))
-            else out.push(box(flipX(g.hair, cam.mirror), '#2E90FA', null, k + 2))
-            if (v === 'noMask') out.push(box(flipX(g.mask, cam.mirror), '#E5484D', `No mask ${conf(80)}%`, k + 4, true))
-            else if (v === 'maskWrong') out.push(box(flipX(g.mask, cam.mirror), '#E08A00', `Mask wrong ${conf(74)}%`, k + 4, true))
-            else out.push(box(flipX(g.mask, cam.mirror), '#7A5AF8', null, k + 4))
+            const out = [box(flipX(p.body, cam.mirror), v ? '#E5484D' : 'rgba(255,255,255,.7)', p.tag, k, false)]
+            out.push(box(flipX(g.hair, cam.mirror), v === 'noHairnet' ? '#E5484D' : '#2E90FA', v === 'noHairnet' ? `No hairnet ${conf(78)}%` : null, k + 2, v === 'noHairnet'))
+            const mk = v === 'noMask' ? ['#E5484D', `No mask ${conf(80)}%`] : v === 'maskWrong' ? ['#E08A00', `Mask wrong ${conf(74)}%`] : ['#7A5AF8', null]
+            out.push(box(flipX(g.mask, cam.mirror), mk[0], mk[1], k + 4, !!mk[1]))
             g.glove.forEach((gb, gi) => {
-              if (v === 'noGlove' && gi === 0) out.push(box(flipX(gb, cam.mirror), '#E5484D', `No glove ${conf(77)}%`, k + 6 + gi, true))
-              else out.push(box(flipX(gb, cam.mirror), '#12B76A', null, k + 6 + gi))
+              const bad = v === 'noGlove' && gi === 0
+              out.push(box(flipX(gb, cam.mirror), bad ? '#E5484D' : '#12B76A', bad ? `No glove ${conf(77)}%` : null, k + 6 + gi, bad))
             })
             return out
           })}
@@ -122,17 +88,18 @@ function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, lab
       <div className="lv-grain" />
       <div className="lv-top">
         <span className="lv-live"><i />LIVE</span>
-        <span className="lv-name">{label || cam.name} <em>{cam.area}</em></span>
+        <span className="lv-name">{cam.name}{showBranch && <em>{cam.branch.name}</em>}{big && <em>{cam.area}</em>}</span>
       </div>
-      <div className="lv-ai">AI · {cam.people.length} people{Object.keys(viol).length ? <b> · {Object.keys(viol).length} issue</b> : null}</div>
-      <div className="lv-ts">{dateStr(now)} · {clock(now)}</div>
+      <div className={'lv-ai' + (issues ? ' bad' : '')}>{issues ? `${issues} issue` : `${cam.people.length} people`}</div>
+      {!big && <div className="lv-ts">{clock(now)}</div>}
       {big && (
         <div className="lv-controls" onClick={(e) => e.stopPropagation()}>
           <button onClick={onTogglePause} aria-label={paused ? 'Play' : 'Pause'}>
             {paused ? <svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4l13 8L7 20z" fill="currentColor" /></svg>
               : <svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor" /></svg>}
           </button>
-          <div className="lv-track">{Array.from({ length: 12 }, (_, i) => <span key={i}>{pad((now.getHours() + 24 - 11 + i) % 24)}:00</span>)}<i /></div>
+          <span className="lv-date">{dateStr(now)} · {clock(now)}</span>
+          <div className="lv-track">{Array.from({ length: 8 }, (_, i) => <span key={i}>{pad((now.getHours() + 24 - 7 + i) % 24)}:00</span>)}<i /></div>
           <button onClick={full} aria-label="Full screen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
         </div>
       )}
@@ -140,16 +107,14 @@ function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, lab
   )
 }
 
-// Small still crop around one person, for event thumbnails.
+// Small still around one person, for event thumbnails.
 function Snap({ cam, person, type, size = 'sm' }) {
   if (!cam || !person) return <div className={'lv-snap ' + size} />
-  const [, , , bh] = person.body
   const b = flipX(person.body, cam.mirror)
-  const padv = bh * 0.15
-  const vb = [b[0] - padv, b[1] - padv, b[2] + padv * 2, Math.min(bh * 0.75, b[3]) + padv]
+  const padv = person.body[3] * 0.15
+  const vb = [b[0] - padv, b[1] - padv, b[2] + padv * 2, Math.min(person.body[3] * 0.75, b[3]) + padv]
   const g = gearBoxes(person)
-  const hit = type === 'noHairnet' ? g.hair : type === 'noGlove' ? g.glove[0] : g.mask
-  const hb = flipX(hit, cam.mirror)
+  const hb = flipX(type === 'noHairnet' ? g.hair : type === 'noGlove' ? g.glove[0] : g.mask, cam.mirror)
   return (
     <svg className={'lv-snap ' + size} viewBox={vb.join(' ')} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g transform={cam.mirror ? `translate(${IMG.w},0) scale(-1,1)` : undefined}><image href={IMG.src} width={IMG.w} height={IMG.h} /></g>
@@ -158,48 +123,99 @@ function Snap({ cam, person, type, size = 'sm' }) {
   )
 }
 
-let EID = 3100
-function makeEvent(branch, cam, person, type, t) {
-  return { id: 'EV-' + EID++, branch: branch.id, cam: cam.key, person: person.id, type, conf: 72 + Math.floor(Math.random() * 24), t, status: 'Open', note: '' }
+// Camera picker: a dropdown with search, grouped by branch.
+function CameraPicker({ cams, value, onChange }) {
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const wrap = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e) => { if (wrap.current && !wrap.current.contains(e.target)) setOpen(false) }
+    const esc = (e) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
+  }, [open])
+  const cur = cams.find((c) => c.key === value)
+  const multi = new Set(cams.map((c) => c.branch.id)).size > 1
+  const hits = cams.filter((c) => `${c.name} ${c.area} ${c.branch.name}`.toLowerCase().includes(q.toLowerCase()))
+  const groups = [...new Set(hits.map((c) => c.branch.id))].map((id) => ({ id, name: hits.find((c) => c.branch.id === id).branch.name, cams: hits.filter((c) => c.branch.id === id) }))
+  return (
+    <div className="lv-pick" ref={wrap}>
+      <button className="lux-sel lv-pick-btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span>Camera</span><b>{cur ? `${cur.name}${multi ? ' · ' + cur.branch.name : ''}` : 'Select'}</b>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M6 9l6 6l6-6" /></svg>
+      </button>
+      {open && (
+        <div className="lv-pop" role="listbox" aria-label="Cameras">
+          <label className="lv-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <input autoFocus placeholder="Search camera, area or branch" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+          <div className="lv-pop-list">
+            {groups.length === 0 && <p className="lv-empty">No camera matches.</p>}
+            {groups.map((g) => (
+              <div key={g.id}>
+                {multi && <h5>{g.name}</h5>}
+                {g.cams.map((c) => (
+                  <button key={c.key} role="option" aria-selected={c.key === value} className={c.key === value ? 'on' : ''} onClick={() => { onChange(c.key); setOpen(false); setQ('') }}>
+                    <span className="lv-cam-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3" /></svg></span>
+                    <span className="lv-cam-tx">{c.name}<em>{c.area}</em></span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
+
+let EID = 3100
+const makeEvent = (cam, person, type, t) => ({ id: 'EV-' + EID++, branch: cam.branch.id, cam: cam.key, person: person.tag, type, conf: 72 + Math.floor(Math.random() * 24), t, status: 'Open', note: '' })
 
 export default function Live() {
   const { toast } = useStore()
   const [city, setCity] = useState('madinah')
-  const [branchId, setBranchId] = useState('md-taiba')
-  const branch = BRANCHES.find((b) => b.id === branchId)
-  const cams = useMemo(() => branchCams(branch), [branch])
-  const [main, setMain] = useState('Camera 1')
+  const [branchId, setBranchId] = useState('all')
+  const cityObj = CITIES.find((c) => c.id === city)
+  const scopeBranches = useMemo(() => BRANCHES.filter((b) => b.city === city && (branchId === 'all' || b.id === branchId)), [city, branchId])
+  const cams = useMemo(() => ALL_CAMS.filter((c) => scopeBranches.includes(c.branch) || scopeBranches.some((b) => b.id === c.branch.id)), [scopeBranches])
+  const [main, setMain] = useState(null)
+  const [page, setPage] = useState(0)
   const [paused, setPaused] = useState(false)
   const [now, setNow] = useState(new Date())
   const [det, setDet] = useState({})
   const [events, setEvents] = useState([])
   const [sel, setSel] = useState(null)
-  const [q, setQ] = useState('')
+  const [side, setSide] = useState('events')
   const seeded = useRef({})
+  const detRef = useRef({})
 
-  // Seed some past events per branch the first time it is opened.
+  const mainCam = cams.find((c) => c.key === main) || cams[0]
+  const mainKey = mainCam?.key
+
+  // Seed some past events the first time a branch is opened.
   useEffect(() => {
-    if (seeded.current[branch.id]) return
-    seeded.current[branch.id] = true
-    const r = rng(BRANCHES.indexOf(branch) * 97 + 13)
-    const list = []
-    let back = 40
-    for (let i = 0; i < 8; i++) {
-      const cam = cams[Math.floor(r() * cams.length)]
-      if (!cam.people.length) continue
-      const person = cam.people[Math.floor(r() * cam.people.length)]
-      list.push({ ...makeEvent(branch, cam, person, TYPES[Math.floor(r() * TYPES.length)], Date.now() - back * 1000), status: i > 4 ? 'Resolved' : 'Open' })
-      back += 60 + Math.floor(r() * 400)
-    }
-    setEvents((e) => [...e, ...list])
-  }, [branch, cams])
+    const add = []
+    scopeBranches.forEach((branch) => {
+      if (seeded.current[branch.id]) return
+      seeded.current[branch.id] = true
+      const bc = ALL_CAMS.filter((c) => c.branch.id === branch.id)
+      const r = rng(BRANCHES.findIndex((b) => b.id === branch.id) * 97 + 13)
+      let back = 40
+      for (let i = 0; i < 6; i++) {
+        const cam = bc[Math.floor(r() * bc.length)]
+        if (!cam.people.length) continue
+        const person = cam.people[Math.floor(r() * cam.people.length)]
+        add.push({ ...makeEvent(cam, person, TYPES[Math.floor(r() * TYPES.length)], Date.now() - back * 1000), status: i > 3 ? 'Resolved' : 'Open' })
+        back += 60 + Math.floor(r() * 500)
+      }
+    })
+    if (add.length) setEvents((e) => [...e, ...add])
+  }, [scopeBranches])
 
-  // Clock.
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t) }, [])
 
   // AI loop: every ~2.5 s each camera re-detects; sometimes a problem shows up.
-  const detRef = useRef({})
   useEffect(() => {
     let tick = 0
     const run = () => {
@@ -207,41 +223,45 @@ export default function Live() {
       const prev = detRef.current
       const next = {}
       const fresh = []
-      cams.forEach((cam, ci) => {
+      cams.forEach((cam) => {
         const old = prev[cam.key]
-        if (paused && cam.key === main && old) { next[cam.key] = old; return }
+        if (paused && cam.key === mainKey && old) { next[cam.key] = old; return }
         const viol = {}
         if (old && old.age < 1) Object.assign(viol, old.viol)
         const keep = Object.keys(viol).length > 0
-        if (!keep && cam.people.length && Math.random() < (ci === 0 ? 0.32 : 0.2)) {
+        const chance = cam.key === mainKey ? 0.32 : Math.min(0.12, 0.5 / cams.length)
+        if (!keep && cam.people.length && Math.random() < chance) {
           const person = cam.people[Math.floor(Math.random() * cam.people.length)]
           const type = TYPES[Math.floor(Math.random() * TYPES.length)]
-          viol[person.id] = type
-          fresh.push({ ...makeEvent(branch, cam, person, type, Date.now()), fresh: true })
+          viol[person.tag] = type
+          fresh.push({ ...makeEvent(cam, person, type, Date.now()), fresh: true })
         }
         next[cam.key] = { viol, tick, jit: Math.random() * 6, age: keep ? (old.age || 0) + 1 : 0 }
       })
       detRef.current = next
       setDet(next)
-      if (fresh.length) setEvents((e) => [...fresh, ...e.map((x) => (x.fresh ? { ...x, fresh: false } : x))].slice(0, 80))
+      if (fresh.length) setEvents((e) => [...fresh, ...e.map((x) => (x.fresh ? { ...x, fresh: false } : x))].slice(0, 120))
     }
     run()
     const t = setInterval(run, 2500)
     return () => clearInterval(t)
-  }, [cams, branch, paused, main])
+  }, [cams, paused, mainKey])
 
-  const pickCity = (c) => { setCity(c); const b = CITIES.find((x) => x.id === c).branches[0]; setBranchId(b.id); setMain('Camera 1'); setSel(null) }
-  const pickBranch = (b) => { setBranchId(b); setMain('Camera 1'); setSel(null) }
+  const pickCity = (c) => { setCity(c); setBranchId('all'); setMain(null); setPage(0); setSel(null) }
+  const pickBranch = (b) => { setBranchId(b); setMain(null); setPage(0); setSel(null) }
+  const pickCam = (k) => { setMain(k); const i = cams.findIndex((c) => c.key === k); if (i >= 0) setPage(Math.floor(i / PAGE)) }
 
-  const list = events.filter((e) => e.branch === branch.id).sort((a, b) => b.t - a.t)
-  const current = list.find((e) => e.id === sel) || list[0]
-  const camOf = (k) => cams.find((c) => c.key === k)
-  const personOf = (e) => PEOPLE.find((p) => p.id === e.person)
-  const mainCam = camOf(main) || cams[0]
-  const others = cams.filter((c) => c.key !== mainCam.key)
-  const countFor = (k) => list.filter((e) => e.cam === k && e.status === 'Open').length
-  const shownCams = cams.filter((c) => (c.name + ' ' + c.area).toLowerCase().includes(q.toLowerCase()))
+  const inScope = new Set(scopeBranches.map((b) => b.id))
+  const list = events.filter((e) => inScope.has(e.branch)).sort((a, b) => b.t - a.t)
+  const current = list.find((e) => e.id === sel)
+  const camOf = (k) => ALL_CAMS.find((c) => c.key === k)
+  const personOf = (e) => camOf(e.cam)?.people.find((p) => p.tag === e.person)
   const update = (id, patch) => setEvents((e) => e.map((x) => (x.id === id ? { ...x, ...patch } : x)))
+  const pages = Math.max(1, Math.ceil(cams.length / PAGE))
+  const tiles = cams.slice(page * PAGE, page * PAGE + PAGE)
+  const multi = scopeBranches.length > 1
+  const openCount = list.filter((e) => e.status === 'Open').length
+  const openEvent = (id) => { setSel(id); setSide('detail') }
 
   return (
     <div className="lv">
@@ -251,85 +271,86 @@ export default function Live() {
             <select value={city} onChange={(e) => pickCity(e.target.value)}>{CITIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
           </label>
           <label className="lux-sel"><span>Branch</span>
-            <select value={branchId} onChange={(e) => pickBranch(e.target.value)}>{CITIES.find((c) => c.id === city).branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
+            <select value={branchId} onChange={(e) => pickBranch(e.target.value)}>
+              <option value="all">All branches</option>
+              {cityObj.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
           </label>
+          <CameraPicker cams={cams} value={mainKey} onChange={pickCam} />
         </div>
-        <div className="lv-legend" aria-label="Box colours"><span><i style={{ borderColor: '#2E90FA' }} />Hairnet</span><span><i style={{ borderColor: '#7A5AF8' }} />Mask</span><span><i style={{ borderColor: '#12B76A' }} />Gloves</span><span><i style={{ borderColor: '#E5484D', background: 'rgba(229,72,77,.15)' }} />Problem</span></div>
         <div className="lv-stats">
-          <span><b>{cams.length}</b> cameras online</span>
-          <span><b>{list.filter((e) => e.status === 'Open').length}</b> open events</span>
+          <span><b>{cams.length}</b> cameras live</span>
+          <span><b>{openCount}</b> open events</span>
         </div>
       </div>
 
-      <div className="lv-grid">
-        <section className="lv-card lv-devices">
-          <div className="lv-head"><h3>Camera list</h3><span className="lv-count">{cams.length}</span></div>
-          <label className="lv-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg><input placeholder="Search cameras" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-          <ul>
-            {shownCams.map((c) => {
-              const n = countFor(c.key)
-              return (
-                <li key={c.key}>
-                  <button className={c.key === mainCam.key ? 'on' : ''} onClick={() => setMain(c.key)}>
-                    <span className={'lv-cam-ic' + (det[c.key] && Object.keys(det[c.key].viol).length ? ' alert' : '')}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3" /></svg></span>
-                    <span className="lv-cam-tx">{c.name}<em>{c.area}</em></span>
-                    {n > 0 ? <span className="lv-badge">{n}</span> : <span className="lv-ok">OK</span>}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
+      <div className="lv-strip">
+        <div className="lv-strip-head">
+          <h3>{multi ? `${cityObj.name} · all branches` : scopeBranches[0].name}</h3>
+          <div className="lv-pager">
+            <span>{page * PAGE + 1}–{Math.min(cams.length, page * PAGE + PAGE)} of {cams.length}</span>
+            <button aria-label="Previous cameras" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>‹</button>
+            <button aria-label="Next cameras" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>›</button>
+          </div>
+        </div>
+        <div className="lv-tiles">
+          {tiles.map((c) => <Feed key={c.key} cam={c} det={det[c.key]} now={now} onPick={() => setMain(c.key)} selected={c.key === mainKey} showBranch={multi} />)}
+        </div>
+      </div>
 
-        <section className="lv-card lv-detail">
-          <div className="lv-head"><h3>Event details</h3>{current && <span className={'lv-status ' + current.status.toLowerCase()}>{current.status}</span>}</div>
-          {current ? (
-            <>
+      <div className="lv-stage">
+        <div className="lv-main">
+          {mainCam && <Feed cam={mainCam} det={det[mainKey]} big paused={paused} onTogglePause={() => setPaused((p) => !p)} now={now} showBranch />}
+        </div>
+
+        <section className="lv-card lv-side">
+          <div className="lv-side-tabs" role="tablist">
+            <button role="tab" aria-selected={side === 'events'} className={side === 'events' ? 'on' : ''} onClick={() => setSide('events')}>Events <span className="lv-livechip"><i />LIVE</span></button>
+            <button role="tab" aria-selected={side === 'detail'} className={side === 'detail' ? 'on' : ''} onClick={() => { if (!current && list[0]) setSel(list[0].id); setSide('detail') }}>Event details</button>
+          </div>
+
+          {side === 'events' ? (
+            <ul className="lv-ev-list">
+              {list.length === 0 && <li className="lv-empty">No events yet.</li>}
+              {list.slice(0, 40).map((e) => {
+                const cam = camOf(e.cam)
+                return (
+                  <li key={e.id}>
+                    <button className={(e.fresh ? 'fresh ' : '') + (e.status === 'Resolved' ? 'done' : '')} onClick={() => openEvent(e.id)}>
+                      <Snap cam={cam} person={personOf(e)} type={e.type} />
+                      <span className="lv-ev-tx">
+                        <b><i style={{ background: TYPE_COLOR[e.type] }} />{LABELS[e.type].name}</b>
+                        <em>{cam?.branch.name} · {cam?.name} · {e.person}</em>
+                        <small>{ago(e.t, now)}{e.status === 'Resolved' ? ' · Resolved' : ''}</small>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : current ? (
+            <div className="lv-detail">
               <div className="lv-detail-top">
                 <span className="lv-type" style={{ background: TYPE_COLOR[current.type] }}>{LABELS[current.type].name}</span>
+                <span className={'lv-status ' + current.status.toLowerCase()}>{current.status}</span>
                 <Snap cam={camOf(current.cam)} person={personOf(current)} type={current.type} size="md" />
               </div>
               <dl className="lv-dl">
                 <div><dt>Event ID</dt><dd className="mono">{current.id}</dd></div>
                 <div><dt>Detected</dt><dd>{dateStr(new Date(current.t))} · {clock(new Date(current.t))}</dd></div>
-                <div><dt>Location</dt><dd>{branch.name} · {current.cam} · {camOf(current.cam)?.area}</dd></div>
+                <div><dt>Location</dt><dd>{camOf(current.cam)?.branch.name} · {camOf(current.cam)?.name} · {camOf(current.cam)?.area}</dd></div>
                 <div><dt>Message</dt><dd>{MSG[current.type](current.person)} AI is {current.conf}% sure.</dd></div>
               </dl>
               <textarea className="lv-note" placeholder="Add a note…" value={current.note} onChange={(e) => update(current.id, { note: e.target.value })} />
               <div className="lv-detail-actions">
-                <button onClick={() => { setMain(current.cam); toast(`Showing ${current.cam}`) }}>View camera</button>
+                <button onClick={() => pickCam(current.cam)}>View camera</button>
                 <Link to="/videos/v1?t=21">Watch clip</Link>
                 <button className="primary" disabled={current.status === 'Resolved'} onClick={() => { update(current.id, { status: 'Resolved' }); toast('Marked as resolved') }}>{current.status === 'Resolved' ? 'Resolved' : 'Resolve'}</button>
               </div>
-            </>
-          ) : <p className="lv-empty">No events yet for this branch.</p>}
+              <button className="lv-back" onClick={() => setSide('events')}>‹ Back to events</button>
+            </div>
+          ) : <p className="lv-empty">Pick an event to see its details.</p>}
         </section>
-
-        <div className="lv-main">
-          <Feed cam={mainCam} det={det[mainCam.key]} big paused={paused} onTogglePause={() => setPaused((p) => !p)} now={now} />
-        </div>
-
-        <section className="lv-card lv-events">
-          <div className="lv-head"><h3>Events</h3><span className="lv-livechip"><i />LIVE</span></div>
-          <ul>
-            {list.slice(0, 30).map((e) => (
-              <li key={e.id}>
-                <button className={(current && current.id === e.id ? 'on' : '') + (e.fresh ? ' fresh' : '')} onClick={() => setSel(e.id)}>
-                  <Snap cam={camOf(e.cam)} person={personOf(e)} type={e.type} />
-                  <span className="lv-ev-tx">
-                    <b><i style={{ background: TYPE_COLOR[e.type] }} />{LABELS[e.type].name}</b>
-                    <em>{clock(new Date(e.t))} · {e.cam} · {e.person}</em>
-                    <small>{ago(e.t, now)}{e.status === 'Resolved' ? ' · Resolved' : ''}</small>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className="lv-tiles">
-          {others.map((c) => <Feed key={c.key} cam={c} det={det[c.key]} now={now} onPick={() => setMain(c.key)} />)}
-        </div>
       </div>
     </div>
   )

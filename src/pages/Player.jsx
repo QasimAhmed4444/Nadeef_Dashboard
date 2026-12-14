@@ -3,16 +3,23 @@ import { Link, useParams, useSearchParams, Navigate } from 'react-router-dom'
 import { useStore, fmt } from '../data/store.jsx'
 import { LABELS } from '../data/seed.js'
 import { Icon, Modal, StatusChip } from '../components/ui.jsx'
+import { VIEWS, peopleIn, gearBoxes } from '../data/kitchen.js'
 
-// The sample video is 960×540; these follow the two people drawn in it.
+// Recordings are 960x540 clips of the kitchen photo with a slow 4% zoom over 30 s.
+// Boxes follow the same zoom so they stay on the people.
 const W = 960, H = 540
-function people(t) {
-  const x1 = 130 + 20 * Math.sin(t / 2)
-  const x2 = 500 + 60 * Math.sin(t / 3)
-  return {
-    P1: { body: [x1, 80, 190, 420], head: [x1 + 30, 95, 80, 70], mask: [x1 + 35, 165, 70, 34], hand: [x1 + 150, 285, 46, 56], hat: 'hairnet' },
-    P2: { body: [x2, 60, 210, 440], head: [x2 + 45, 75, 85, 75], mask: [x2 + 50, 152, 76, 34], hand: [x2 + 165, 285, 46, 56], hat: 'cap' },
-  }
+function people(t, viewKey) {
+  const view = VIEWS[viewKey] || VIEWS.cooking
+  const [vx, vy, vw] = view.box
+  const s = W / vw
+  const z = 1 + 0.04 * Math.min(Math.max(t, 0), 30) / 30
+  const map = ([x, y, w, h]) => [W / 2 + ((x - vx) * s - W / 2) * z, H / 2 + ((y - vy) * s - H / 2) * z, w * s * z, h * s * z]
+  const out = {}
+  peopleIn(view.box).forEach((p, i) => {
+    const g = gearBoxes(p)
+    out['P' + (i + 1)] = { body: map(p.body), head: map(g.hair), mask: map(g.mask), hand: map(g.glove[0]), hat: 'hairnet' }
+  })
+  return out
 }
 const pct = ([x, y, w, h]) => ({ left: (x / W) * 100 + '%', top: (y / H) * 100 + '%', width: (w / W) * 100 + '%', height: (h / H) * 100 + '%' })
 const slot = { noGlove: 'hand', maskWrong: 'mask', noMask: 'mask', noHairnet: 'head' }
@@ -45,7 +52,7 @@ export default function Player() {
   const seek = (s) => { if (ref.current) ref.current.currentTime = s; setT(s) }
   const toggle = () => { const v = ref.current; if (!v) return; if (v.paused) v.play(); else v.pause() }
   const active = list.filter((p) => p.status !== 'Dismissed' && t >= p.start && t < p.end)
-  const ppl = people(t)
+  const ppl = people(t, video.view)
 
   const boxes = []
   Object.entries(ppl).forEach(([who, b]) => {

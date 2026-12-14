@@ -20,7 +20,7 @@ export default function Upload() {
     setFile({ name: f.name, size: (f.size / 1048576).toFixed(1) + ' MB', url: URL.createObjectURL(f) })
   }
   const start = () => {
-    addVideo({ name: file.name, camera, branch: 'Taiba Center', uploaded: 'Just now', daysAgo: 0, length: '0:30', status: 'processing', progress: 0, src: file.url || SAMPLE_VIDEO })
+    addVideo({ name: file.name, camera, branch: 'Taiba Center', uploaded: 'Just now', daysAgo: 0, length: '0:30', status: 'processing', progress: 0, view: 'cooking', src: file.url || SAMPLE_VIDEO })
     toast('Uploaded. Checking has started.')
     nav('/videos')
   }
@@ -46,7 +46,7 @@ export default function Upload() {
             <span className="t13 muted">MP4 or MOV from the camera recorder · up to 2 minutes</span>
           </button>
         )}
-        {!file && <button className="link-btn" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={() => setFile({ name: 'VID_sample_kitchen.mp4', size: '0.03 MB', url: SAMPLE_VIDEO })}>No clip at hand? Use the sample video</button>}
+        {!file && <button className="link-btn" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={() => setFile({ name: 'VID_karak_kitchen.mp4', size: '0.23 MB', url: SAMPLE_VIDEO })}>No clip at hand? Use the sample video</button>}
         {error && <p role="alert" className="t14" style={{ color: 'var(--red)' }}>{error}</p>}
 
         {file && (

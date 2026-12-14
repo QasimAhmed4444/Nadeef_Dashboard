@@ -15,17 +15,18 @@ export const LABELS = {
 
 export const PROBLEM_TYPES = ['noGlove', 'maskWrong', 'noHairnet', 'noMask']
 
-export const SAMPLE_VIDEO = './videos/sample-kitchen.mp4'
+export const SAMPLE_VIDEO = './videos/karak-cooking.mp4'
+export const VIEW_VIDEO = { cooking: './videos/karak-cooking.mp4', coldprep: './videos/karak-coldprep.mp4', wide: './videos/karak-wide.mp4' }
 
 export const seedVideos = [
-  { id: 'v1', name: 'VID_20261119_125818686_clip01.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Nov 21, 11:49 AM', daysAgo: 0, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v2', name: '20261109193529750_bcb7b70076ea43b781cd84c49d847765_GN67413.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Nov 28, 4:11 AM', daysAgo: 1, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v3', name: 'VID_20261119_155829766_clip01.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Nov 21, 11:30 AM', daysAgo: 3, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v4', name: 'VID_20261210_190512_grill.mp4', camera: 'Camera 2', branch: 'Taiba Center', uploaded: 'Dec 10, 7:05 PM', daysAgo: 2, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v5', name: 'VID_20261209_132201_cold.mp4', camera: 'Camera 3', branch: 'Taiba Center', uploaded: 'Dec 9, 1:22 PM', daysAgo: 4, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v6', name: 'VID_20261208_101544_pastry.mp4', camera: 'Camera 4', branch: 'Taiba Center', uploaded: 'Dec 8, 10:15 AM', daysAgo: 5, length: '0:30', status: 'ready', src: SAMPLE_VIDEO },
-  { id: 'v7', name: 'VID_20261212_131004_clip02.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Today, 1:12 AM', daysAgo: 0, length: '0:30', status: 'processing', progress: 64, src: SAMPLE_VIDEO },
-  { id: 'v8', name: 'VID_20261211_092211_clip01.mov', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Yesterday, 9:24 AM', daysAgo: 1, length: '—', status: 'failed', src: SAMPLE_VIDEO },
+  { id: 'v1', view: 'cooking', name: 'VID_20261119_125818686_clip01.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Nov 21, 11:49 AM', daysAgo: 0, length: '0:30', status: 'ready', src: VIEW_VIDEO.cooking },
+  { id: 'v2', view: 'coldprep', name: '20261109193529750_bcb7b70076ea43b781cd84c49d847765_GN67413.mp4', camera: 'Camera 1', branch: 'Dar Al Taqwa', uploaded: 'Nov 28, 4:11 AM', daysAgo: 1, length: '0:30', status: 'ready', src: VIEW_VIDEO.coldprep },
+  { id: 'v3', view: 'wide', name: 'VID_20261119_155829766_clip01.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Nov 21, 11:30 AM', daysAgo: 3, length: '0:30', status: 'ready', src: VIEW_VIDEO.wide },
+  { id: 'v4', view: 'cooking', name: 'VID_20261210_190512_grill.mp4', camera: 'Camera 2', branch: 'Rowdah', uploaded: 'Dec 10, 7:05 PM', daysAgo: 2, length: '0:30', status: 'ready', src: VIEW_VIDEO.cooking },
+  { id: 'v5', view: 'coldprep', name: 'VID_20261209_132201_cold.mp4', camera: 'Camera 3', branch: 'Hira Cultural', uploaded: 'Dec 9, 1:22 PM', daysAgo: 4, length: '0:30', status: 'ready', src: VIEW_VIDEO.coldprep },
+  { id: 'v6', view: 'wide', name: 'VID_20261208_101544_pastry.mp4', camera: 'Camera 4', branch: 'Ghamama', uploaded: 'Dec 8, 10:15 AM', daysAgo: 5, length: '0:30', status: 'ready', src: VIEW_VIDEO.wide },
+  { id: 'v7', view: 'cooking', name: 'VID_20261212_131004_clip02.mp4', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Today, 1:12 AM', daysAgo: 0, length: '0:30', status: 'processing', progress: 64, src: VIEW_VIDEO.cooking },
+  { id: 'v8', view: 'coldprep', name: 'VID_20261211_092211_clip01.mov', camera: 'Camera 1', branch: 'Taiba Center', uploaded: 'Yesterday, 9:24 AM', daysAgo: 1, length: '—', status: 'failed', src: VIEW_VIDEO.coldprep },
 ]
 
 // Problems for the main sample video (v1): times line up with the boxes drawn in the player.

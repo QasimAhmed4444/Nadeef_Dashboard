@@ -8,7 +8,9 @@ const media = [
   ['./kitchen-cctv.jpg', 'image/jpeg'],
   ['./client-logo.png', 'image/png'],
   ['./vertexa-logo.png', 'image/png'],
-  ['./videos/sample-kitchen.mp4', 'video/mp4'],
+  ['./videos/karak-cooking.mp4', 'video/mp4'],
+  ['./videos/karak-coldprep.mp4', 'video/mp4'],
+  ['./videos/karak-wide.mp4', 'video/mp4'],
   ['./live/kitchen.jpg', 'image/jpeg'],
 ]
 for (const [path, mime] of media) {
