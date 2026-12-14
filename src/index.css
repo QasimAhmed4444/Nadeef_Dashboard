@@ -358,3 +358,13 @@ p { margin: 0; }
 .login-card { gap: 16px; padding: 28px; border-radius: 18px; }
 
 @media (min-width: 1101px) { .login-col { justify-content: center; align-items: center; padding-bottom: 6vh; } .login-col > .login-card { width: 460px; } }
+
+/* header like the "Welcome to Dashboard" reference */
+.lux-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 18px; padding: 8px 0 4px; background: transparent; border: 0; border-radius: 0; }
+.lux-brand { flex-direction: column; align-items: flex-start; gap: 6px; }
+.lux-head h1 { font-size: clamp(30px, 3vw, 44px); font-weight: 700; color: #14213D; letter-spacing: -0.01em; line-height: 1.1; }
+.lux-lead { font-size: clamp(15px, 1.2vw, 18px); color: #4B5563; }
+.lux-sel { height: 46px; padding: 0 16px; border-radius: 14px; font-size: 14px; border-color: #E5E7EB; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+.lux-sel select { font-size: 14px; color: #14213D; }
+.lux-sel span { color: #6B7280; }
+.lux-filters { gap: 12px; }

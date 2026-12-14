@@ -107,11 +107,8 @@ export default function Overview() {
     <div className="lux">
       <header className="lux-head">
         <div className="lux-brand">
-          <span className="lux-mark"><Ico d={ICONS.compliance} size={24} w={1.6} /></span>
-          <div>
-            <h1>Kitchen Hygiene Overview</h1>
-            <p className="lux-tag">Clean hands <i>•</i> Safe food <i>•</i> Happy guests</p>
-          </div>
+          <h1>Welcome to Dashboard</h1>
+          <p className="lux-lead">Monitor your kitchen operations, hygiene, and compliance in real time.</p>
         </div>
         <div className="lux-filters" role="group" aria-label="Filters">
           <label className="lux-sel"><span>City</span>
