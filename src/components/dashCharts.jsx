@@ -58,8 +58,8 @@ export function TrendChart({ data, valueKey, color, target = 95, height = 280, l
         <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity=".18" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} stroke="#EEF0F3" />
-            <text x={pad.l - 10} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#8A94A0">{Math.round(t)}%</text>
+            <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} stroke="#EFE8DC" />
+            <text x={pad.l - 10} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#9A8F80">{Math.round(t)}%</text>
           </g>
         ))}
         <line x1={pad.l} x2={w - pad.r} y1={y(target)} y2={y(target)} stroke="#98A2B3" strokeDasharray="4 4" />
@@ -67,7 +67,7 @@ export function TrendChart({ data, valueKey, color, target = 95, height = 280, l
         <path d={`${line}L${x(data.length - 1)},${pad.t + ih}L${x(0)},${pad.t + ih}Z`} fill={`url(#${id})`} />
         <path d={line} fill="none" stroke={color} strokeWidth="2.25" strokeLinejoin="round" strokeLinecap="round" />
         {data.map((d, i) => ((i % every === 0 && data.length - 1 - i >= every * 0.6) || i === data.length - 1) && (
-          <text key={d.key} x={x(i)} y={height - 8} textAnchor="middle" fontSize="11" fill="#8A94A0">{d.label}</text>
+          <text key={d.key} x={x(i)} y={height - 8} textAnchor="middle" fontSize="11" fill="#9A8F80">{d.label}</text>
         ))}
         {hover != null && (
           <g>
@@ -96,7 +96,7 @@ export function Donut({ parts, size = 168, thickness = 22, centerLabel }) {
   return (
     <div style={{ position: 'relative', width: size, height: size, flex: 'none' }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Problems by type">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F2F4F7" strokeWidth={thickness} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F1ECE3" strokeWidth={thickness} />
         {parts.map((p, i) => {
           const len = (p.value / total) * c
           const gap = parts.length > 1 ? 3 : 0
@@ -117,11 +117,14 @@ export function Donut({ parts, size = 168, thickness = 22, centerLabel }) {
   )
 }
 
+// shorten a label to the space it has
+const fit = (t, space) => { const n = Math.max(4, Math.floor((space - 6) / 6.6)); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t }
+
 // Columns per group, stacked by part, with a hover tooltip.
 export function StackedColumns({ groups, keys, height = 260, onPick, selected }) {
   const [ref, w] = useWidth()
   const [hover, setHover] = useState(null)
-  const pad = { l: 44, r: 8, t: 12, b: 46 }
+  const pad = { l: 44, r: 8, t: 24, b: 46 }
   const iw = w - pad.l - pad.r, ih = height - pad.t - pad.b
   const totals = groups.map((g) => keys.reduce((s, k) => s + g.values[k.key], 0))
   const max = Math.max(1, ...totals)
@@ -134,8 +137,8 @@ export function StackedColumns({ groups, keys, height = 260, onPick, selected })
       <svg width={w} height={height} role="img" aria-label="Problems by branch" onMouseLeave={() => setHover(null)}>
         {[0, nice / 2, nice].map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={w - pad.r} y1={pad.t + ih - (t / nice) * ih} y2={pad.t + ih - (t / nice) * ih} stroke="#EEF0F3" />
-            <text x={pad.l - 10} y={pad.t + ih - (t / nice) * ih + 4} textAnchor="end" fontSize="11" fill="#8A94A0">{t >= 1000 ? `${(t / 1000).toLocaleString()}k` : t}</text>
+            <line x1={pad.l} x2={w - pad.r} y1={pad.t + ih - (t / nice) * ih} y2={pad.t + ih - (t / nice) * ih} stroke="#EFE8DC" />
+            <text x={pad.l - 10} y={pad.t + ih - (t / nice) * ih + 4} textAnchor="end" fontSize="11" fill="#9A8F80">{t >= 1000 ? `${(t / 1000).toLocaleString()}k` : t}</text>
           </g>
         ))}
         {groups.map((g, i) => {
@@ -151,15 +154,16 @@ export function StackedColumns({ groups, keys, height = 260, onPick, selected })
                 const top = ki === keys.length - 1
                 return <rect key={k.key} x={cx - bw / 2} y={yb + (ki ? 1 : 0)} width={bw} height={Math.max(0, h - (ki ? 1 : 0))} rx={top ? 4 : 0} fill={k.color} opacity={dim ? 0.35 : 1} />
               })}
-              <text x={cx} y={height - 26} textAnchor="middle" fontSize="12" fill="#344054" fontWeight="500">{g.name}</text>
-              <text x={cx} y={height - 10} textAnchor="middle" fontSize="11" fill="#8A94A0">{g.sub}</text>
+              <text x={cx} y={pad.t + ih - (totals[i] / nice) * ih - 7} textAnchor="middle" fontSize="12" fontWeight="600" fill="#2F3B4C">{totals[i] >= 1000 ? (totals[i] / 1000).toFixed(1) + 'k' : totals[i]}</text>
+              <text x={cx} y={height - 26} textAnchor="middle" fontSize="12" fill="#3B4656" fontWeight="500">{fit(g.name, step)}<title>{g.name}</title></text>
+              <text x={cx} y={height - 10} textAnchor="middle" fontSize="11" fill="#9A8F80">{fit(g.sub, step)}</text>
             </g>
           )
         })}
       </svg>
       {hover != null && (
         <div className="d-tip wide" style={{ left: Math.min(pad.l + hover * step + step / 2 + 16, w - 190), top: 8 }}>
-          <span>{groups[hover].name} · {groups[hover].sub}</span>
+          <span>{groups[hover].name}{groups[hover].sub ? ' · ' + groups[hover].sub : ''}</span>
           <strong>{totals[hover].toLocaleString()} problems</strong>
           {keys.map((k) => <em key={k.key}><i style={{ background: k.color }} />{k.name}<b>{groups[hover].values[k.key].toLocaleString()}</b></em>)}
         </div>
