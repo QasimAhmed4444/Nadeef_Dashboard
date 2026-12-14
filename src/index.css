@@ -506,3 +506,16 @@ p { margin: 0; }
 .nav-link.active { background: #13325F; color: #fff; box-shadow: none; }
 .nav-link.active:hover { background: #13325F; color: #fff; }
 .nav-link .chip { white-space: nowrap; }
+
+/* sidebar: narrower, compact, neat scroll */
+.sidebar { flex: 0 0 216px; width: 216px; max-width: 216px; padding: 18px 12px; gap: 16px; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.sidebar:hover { scrollbar-color: #D0D5DD transparent; }
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: transparent; border-radius: 6px; }
+.sidebar:hover::-webkit-scrollbar-thumb { background: #D0D5DD; }
+.brand { padding: 0 6px; }
+.brand-logo { width: 132px; }
+.nav-link { padding: 8px 10px; gap: 10px; font-size: 13.5px; border-radius: 9px; }
+.nav-link svg { flex: none; width: 18px; height: 18px; }
+@media (max-width: 760px) { .sidebar { flex: none; width: auto; max-width: none; } }
