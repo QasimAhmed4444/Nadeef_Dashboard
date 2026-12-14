@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import Live from './Live.jsx'
 import { useStore } from '../data/store.jsx'
 import { LABELS, PROBLEM_TYPES } from '../data/seed.js'
 import { Icon, Modal } from '../components/ui.jsx'
 
-export default function Videos() {
+export function Recordings() {
   const { videos, problems, deleteVideo, retryVideo, toast } = useStore()
   const nav = useNavigate()
   const [q, setQ] = useState('')
@@ -18,10 +19,6 @@ export default function Videos() {
 
   return (
     <>
-      <header className="page-head">
-        <div><h1>Videos</h1><p className="sub">Every clip uploaded from your kitchen cameras. Open one to watch it with the boxes drawn.</p></div>
-        <Link className="btn primary" to="/videos/upload"><Icon name="upload" />Upload video</Link>
-      </header>
 
       <div className="row" style={{ gap: 12 }}>
         <label className="field" style={{ flex: '1 1 260px' }}>
@@ -102,6 +99,29 @@ export default function Videos() {
           <p className="t14 muted" style={{ wordBreak: 'break-all' }}>{confirm.name} and its problems will be removed. This can't be undone.</p>
         </Modal>
       )}
+    </>
+  )
+}
+
+export default function Videos() {
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'recordings' ? 'recordings' : 'live'
+  return (
+    <>
+      <header className="vd-head">
+        <div>
+          <h1>Videos</h1>
+          <p>{tab === 'live' ? 'Watch your kitchen cameras live. The AI checks gloves, masks and hair covers every few seconds.' : 'Every clip uploaded from your kitchen cameras. Open one to watch it with the boxes drawn.'}</p>
+        </div>
+        <div className="vd-right">
+          <div className="lux-pills vd-tabs" role="tablist">
+            <button role="tab" aria-selected={tab === 'live'} className={tab === 'live' ? 'on' : ''} onClick={() => setParams({})}>Live</button>
+            <button role="tab" aria-selected={tab === 'recordings'} className={tab === 'recordings' ? 'on' : ''} onClick={() => setParams({ tab: 'recordings' })}>Recordings</button>
+          </div>
+          {tab === 'recordings' && <Link className="btn primary" to="/videos/upload"><Icon name="upload" />Upload video</Link>}
+        </div>
+      </header>
+      {tab === 'live' ? <Live /> : <Recordings />}
     </>
   )
 }

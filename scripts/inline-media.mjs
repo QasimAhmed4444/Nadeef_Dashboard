@@ -9,6 +9,7 @@ const media = [
   ['./client-logo.png', 'image/png'],
   ['./vertexa-logo.png', 'image/png'],
   ['./videos/sample-kitchen.mp4', 'video/mp4'],
+  ['./live/kitchen.jpg', 'image/jpeg'],
 ]
 for (const [path, mime] of media) {
   const data = readFileSync('public/' + path.slice(2)).toString('base64')
