@@ -9,6 +9,7 @@ const items = [
   ['live', 'Live Cameras', '/videos'],
   ['bell', 'Alerts', '/alerts'],
   ['admin', 'Admin', '/admin'],
+  ['user', 'Users', '/users'],
   ['settings', 'Settings', '/settings'],
 ]
 

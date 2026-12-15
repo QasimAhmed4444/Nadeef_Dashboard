@@ -48,7 +48,7 @@ function inPeriod(t, p) {
 }
 
 export default function Alerts() {
-  const { toast, managers } = useStore()
+  const { toast, managers, logActivity } = useStore()
   const [alerts, setAlerts] = useState(seedAlerts)
   const [city, setCity] = useState('all')
   const [branch, setBranch] = useState('all')
@@ -77,7 +77,7 @@ export default function Alerts() {
     ['Most alerts', top ? top.name : '—', top ? `${byBranch[0][1]} alerts` : '', 'navy'],
   ]
 
-  const setStat = (id, st) => { setAlerts((as) => as.map((a) => (a.id === id ? { ...a, status: st, response: st === 'Resolved' ? Math.max(1, (Date.now() - a.t) / 60000) : a.response } : a))); toast(st === 'Resolved' ? 'Alert resolved' : 'Marked as seen') }
+  const setStat = (id, st) => { setAlerts((as) => as.map((a) => (a.id === id ? { ...a, status: st, response: st === 'Resolved' ? Math.max(1, (Date.now() - a.t) / 60000) : a.response } : a))); toast(st === 'Resolved' ? 'Alert resolved' : 'Marked as seen'); const a = alerts.find((x) => x.id === id); const c = camOf(a.cam); logActivity({ kind: 'alert', text: `${st === 'Resolved' ? 'Resolved' : 'Marked as seen'} a ${LABELS[a.type].name} alert`, where: `${c?.branch.name} · ${c?.name}` }) }
   const mgrFor = (b) => managers.find((m) => m.branches.includes(b))
   const counts = { all: scoped.length, Open: 0, Seen: 0, Resolved: 0 }
   scoped.forEach((a) => counts[a.status]++)

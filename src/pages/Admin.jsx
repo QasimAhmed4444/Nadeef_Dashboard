@@ -11,7 +11,7 @@ const fmtLen = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padSta
 const fmtSize = (b) => (b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : (b / 1048576).toFixed(1) + ' MB')
 
 function CamUpload({ cam, branch, onClose }) {
-  const { addVideo, toast } = useStore()
+  const { addVideo, toast, logActivity } = useStore()
   const input = useRef(null)
   const [file, setFile] = useState(null)
   const [meta, setMeta] = useState(null)
@@ -47,7 +47,7 @@ function CamUpload({ cam, branch, onClose }) {
   useEffect(() => {
     if (pct !== 100 || done) return
     addVideo({ name: file.f.name, camera: cam.name, branch: branch.name, uploaded: 'Just now', daysAgo: 0, length: meta?.ok ? fmtLen(meta.dur) : '0:30', status: 'processing', progress: 0, view: 'cooking', src: file.url })
-    setDone(true); toast(`Uploaded to ${branch.name} · ${cam.name}`)
+    setDone(true); toast(`Uploaded to ${branch.name} · ${cam.name}`); logActivity({ kind: 'video', text: 'Uploaded a video', where: `${branch.name} · ${cam.name}` })
   }, [pct, done])
 
   return (
@@ -125,7 +125,7 @@ function CamThumb({ index, off }) {
 }
 
 export default function Admin() {
-  const { sites, setSites, managers, admins, setAdmins, profile, toast, videos } = useStore()
+  const { sites, setSites, managers, toast, logActivity } = useStore()
   const [upCam, setUpCam] = useState(null)
   const [cityF, setCityF] = useState('all')
   const [q, setQ] = useState('')
@@ -153,15 +153,13 @@ export default function Admin() {
     if (dialog === 'addBranch') {
       const id = 'b' + Date.now()
       setSites((ss) => ss.map((c) => (c.id === form.city ? { ...c, branches: [...c.branches, { id, name: form.name, cameras: [] }] } : c)))
-      setSelId(id); toast(`${form.name} added`)
+      setSelId(id); toast(`${form.name} added`); logActivity({ kind: 'camera', text: `Added branch ${form.name}`, where: 'Admin' })
     } else if (dialog === 'renameBranch') {
-      editBranch(sel.id, (b) => ({ ...b, name: form.name })); toast('Branch renamed')
+      editBranch(sel.id, (b) => ({ ...b, name: form.name })); toast('Branch renamed'); logActivity({ kind: 'camera', text: `Renamed ${sel.name} to ${form.name}`, where: 'Admin' })
     } else if (dialog === 'addCam') {
-      editBranch(sel.id, (b) => ({ ...b, cameras: [...b.cameras, { id: sel.id + '-c' + Date.now(), name: form.name, area: form.area, online: true }] })); toast('Camera added')
+      editBranch(sel.id, (b) => ({ ...b, cameras: [...b.cameras, { id: sel.id + '-c' + Date.now(), name: form.name, area: form.area, online: true }] })); toast('Camera added'); logActivity({ kind: 'camera', text: `Added ${form.name}`, where: sel.name })
     } else if (dialog === 'editCam') {
-      editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.map((c) => (c.id === form.id ? { ...c, name: form.name, area: form.area } : c)) })); toast('Camera saved')
-    } else if (dialog === 'admin') {
-      setAdmins((a) => [...a, { email: form.email, name: form.name, status: 'Active' }]); toast('Administrator added')
+      editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.map((c) => (c.id === form.id ? { ...c, name: form.name, area: form.area } : c)) })); toast('Camera saved'); logActivity({ kind: 'camera', text: `Renamed a camera to ${form.name}`, where: sel.name })
     }
     close()
   }
@@ -169,7 +167,7 @@ export default function Admin() {
   return (
     <div className="ad">
       <header className="vd-head">
-        <div><h1>Admin</h1><p>Karak Express branches, their cameras, and who runs this dashboard.</p></div>
+        <div><h1>Admin</h1><p>Karak Express branches and their cameras.</p></div>
         <button className="btn primary" onClick={() => open('addBranch', { name: '', city: sites[0].id })}><Icon name="plus" size={16} />Add branch</button>
       </header>
 
@@ -212,7 +210,7 @@ export default function Admin() {
                 <div className="ad-mgrs">
                   {managersOf(sel.id).length ? managersOf(sel.id).map((m) => (
                     <span key={m.id} className="ad-mgr"><Avatar seed={m.id + m.name} photo={m.photo} size={24} alt="" />{m.name}</span>
-                  )) : <span className="ad-none">No manager yet. Add one in Settings.</span>}
+                  )) : <span className="ad-none">No manager yet. Add one in Users.</span>}
                 </div>
               </div>
               <div className="ad-acts">
@@ -233,12 +231,12 @@ export default function Admin() {
                     <span><b>{c.name}</b></span>
                     <div className="ad-cam-acts">
                       <label className="ad-switch" title={c.online ? 'Turn off' : 'Turn on'}>
-                        <input type="checkbox" checked={c.online} onChange={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.map((x) => (x.id === c.id ? { ...x, online: !x.online } : x)) })); toast(`${c.name} ${c.online ? 'turned off' : 'turned on'}`) }} aria-label={`${c.name} on or off`} />
+                        <input type="checkbox" checked={c.online} onChange={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.map((x) => (x.id === c.id ? { ...x, online: !x.online } : x)) })); toast(`${c.name} ${c.online ? 'turned off' : 'turned on'}`); logActivity({ kind: 'camera', text: `${c.online ? 'Turned off' : 'Turned on'} ${c.name}`, where: sel.name }) }} aria-label={`${c.name} on or off`} />
                         <span />
                       </label>
                       <button aria-label={`Upload video to ${c.name}`} title="Upload video" onClick={() => setUpCam(c)}><Icon name="upload" size={14} /></button>
                       <button aria-label={`Edit ${c.name}`} title="Edit" onClick={() => open('editCam', { ...c })}><Icon name="edit" size={14} /></button>
-                      <button aria-label={`Remove ${c.name}`} title="Remove" onClick={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.filter((x) => x.id !== c.id) })); toast(`${c.name} removed`) }}><Icon name="trash" size={14} /></button>
+                      <button aria-label={`Remove ${c.name}`} title="Remove" onClick={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.filter((x) => x.id !== c.id) })); toast(`${c.name} removed`); logActivity({ kind: 'camera', text: `Removed ${c.name}`, where: sel.name }) }}><Icon name="trash" size={14} /></button>
                     </div>
                   </div>
                 </div>
@@ -249,30 +247,8 @@ export default function Admin() {
         )}
       </div>
 
-      <section className="ad-card">
-        <div className="ad-sub"><h3>Administrators <span>{admins.length}</span></h3><button className="btn sm" onClick={() => open('admin', { name: '', email: '' })}><Icon name="plus" size={14} />Add administrator</button></div>
-        <div className="ad-admins">
-          {admins.map((a) => {
-            const name = a.you ? profile.name : a.name || a.email.split('@')[0]
-            return (
-              <div key={a.email} className={'ad-admin' + (a.status === 'Disabled' ? ' off' : '')}>
-                <Avatar seed={a.you ? 'admin-self' : a.email} photo={a.you ? profile.photo : null} size={36} alt={name} />
-                <span className="ad-bt"><b>{name}{a.you && <i> · you</i>}</b><em>{a.you ? profile.email : a.email}</em></span>
-                <span className={'st-status ' + a.status.toLowerCase()}>{a.status}</span>
-                {!a.you && (
-                  <div className="ad-acts">
-                    <button onClick={() => toast('Password reset link sent to ' + a.email)}><Icon name="key" size={14} />Reset</button>
-                    <button onClick={() => { setAdmins((as) => as.map((x) => (x.email === a.email ? { ...x, status: x.status === 'Active' ? 'Disabled' : 'Active' } : x))); toast(a.status === 'Active' ? 'Login turned off' : 'Login turned on') }}>{a.status === 'Active' ? 'Disable' : 'Enable'}</button>
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
       {dialog && dialog !== 'delBranch' && (
-        <Modal title={{ addBranch: 'Add branch', renameBranch: 'Rename branch', addCam: 'Add camera', editCam: 'Edit camera', admin: 'Add administrator' }[dialog]} onClose={close}>
+        <Modal title={{ addBranch: 'Add branch', renameBranch: 'Rename branch', addCam: 'Add camera', editCam: 'Edit camera' }[dialog]} onClose={close}>
           <form className="st-form" onSubmit={save}>
             {(dialog === 'addBranch' || dialog === 'renameBranch') && <label className="st-field"><span>Branch name</span><input required autoFocus value={form.name} onChange={set('name')} placeholder="e.g. Quba Road" /></label>}
             {dialog === 'addBranch' && <label className="st-field"><span>City</span><select className="st-select" value={form.city} onChange={set('city')}>{sites.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
@@ -290,7 +266,7 @@ export default function Admin() {
       {upCam && sel && <CamUpload cam={upCam} branch={sel} onClose={() => setUpCam(null)} />}
       {dialog === 'delBranch' && sel && (
         <Modal title={`Delete ${sel.name}?`} onClose={close}
-          actions={<><button className="btn" onClick={close}>Cancel</button><button className="btn primary st-danger" onClick={() => { setSites((ss) => ss.map((c) => ({ ...c, branches: c.branches.filter((b) => b.id !== sel.id) }))); setSelId(null); toast(`${sel.name} deleted`); close() }}>Delete branch</button></>}>
+          actions={<><button className="btn" onClick={close}>Cancel</button><button className="btn primary st-danger" onClick={() => { setSites((ss) => ss.map((c) => ({ ...c, branches: c.branches.filter((b) => b.id !== sel.id) }))); setSelId(null); toast(`${sel.name} deleted`); logActivity({ kind: 'camera', text: `Deleted branch ${sel.name}`, where: 'Admin' }); close() }}>Delete branch</button></>}>
           <p className="t14 muted">Its {sel.cameras.length} cameras are removed too. Old videos stay in Recordings.</p>
         </Modal>
       )}

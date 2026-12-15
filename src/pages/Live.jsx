@@ -204,7 +204,7 @@ let EID = 3100
 const makeEvent = (cam, person, type, t) => ({ id: 'EV-' + EID++, branch: cam.branch.id, cam: cam.key, person: person.tag, type, conf: 72 + Math.floor(Math.random() * 24), t, status: 'Open', note: '' })
 
 export default function Live() {
-  const { toast } = useStore()
+  const { toast, logActivity } = useStore()
   const [city, setCity] = useState('madinah')
   const [branchId, setBranchId] = useState('all')
   const cityObj = CITIES.find((c) => c.id === city)
@@ -386,7 +386,7 @@ export default function Live() {
               <div className="lv-detail-actions">
                 <button onClick={() => setSide('events')}>‹ Events</button>
                 <Link to="/videos/v1?t=21">Watch clip</Link>
-                <button className="primary" disabled={current.status === 'Resolved'} onClick={() => { update(current.id, { status: 'Resolved' }); toast('Marked as resolved') }}>{current.status === 'Resolved' ? 'Resolved' : 'Resolve'}</button>
+                <button className="primary" disabled={current.status === 'Resolved'} onClick={() => { update(current.id, { status: 'Resolved' }); toast('Marked as resolved'); const c = camOf(current.cam); logActivity({ kind: 'alert', text: `Resolved a ${LABELS[current.type].name} alert`, where: `${c?.branch.name} · ${c?.name}` }) }}>{current.status === 'Resolved' ? 'Resolved' : 'Resolve'}</button>
               </div>
             </div>
           ) : <p className="lv-empty">Pick an event to see its details.</p>}
