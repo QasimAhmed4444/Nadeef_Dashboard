@@ -1043,3 +1043,8 @@ p { margin: 0; }
 .lux-sel.date select { font-weight: 400 !important; }
 .stack-field { font-weight: 700; color: #14213D; }
 .stack-field select, .stack-field input { font-weight: 400; }
+
+/* page titles: a bit larger, subtitle with breathing room */
+.lux-head h1, .vd-head h1 { font-size: clamp(28px, 2.4vw, 36px); line-height: 1.15; }
+.lux-lead, .vd-head p { margin-top: 10px; font-size: 14.5px; line-height: 1.5; }
+.lux-head, .vd-head { margin-bottom: 6px; }
