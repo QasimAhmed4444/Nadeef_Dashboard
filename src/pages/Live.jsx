@@ -88,7 +88,7 @@ function Feed({ cam, det, big, paused, onTogglePause, now, onPick, selected, sho
       <div className="lv-grain" />
       <div className="lv-top">
         <span className="lv-live"><i />LIVE</span>
-        <span className="lv-name">{branchTile ? <>{cam.branch.name}<em>{cam.branch.cameras} cameras</em></> : <>{cam.name}{showBranch && <em>{cam.branch.name}</em>}{big && <em>{cam.area}</em>}</>}</span>
+        <span className="lv-name">{branchTile ? <>{cam.branch.name}<em>{cam.branch.cameras} cameras</em></> : <>{cam.name}{showBranch && <em>{cam.branch.name}</em>}</>}</span>
       </div>
       <div className={'lv-ai' + (issues ? ' bad' : '')}>{issues ? `${issues} issue` : `${cam.people.length} people`}</div>
       {!big && <div className="lv-ts">{clock(now)}</div>}
@@ -162,7 +162,7 @@ function CameraPicker({ cams, value, onChange }) {
   }, [open])
   const cur = cams.find((c) => c.key === value)
   const multi = new Set(cams.map((c) => c.branch.id)).size > 1
-  const hits = cams.filter((c) => `${c.name} ${c.area} ${c.branch.name}`.toLowerCase().includes(q.toLowerCase()))
+  const hits = cams.filter((c) => `${c.name} ${c.branch.name}`.toLowerCase().includes(q.toLowerCase()))
   const groups = [...new Set(hits.map((c) => c.branch.id))].map((id) => ({ id, name: hits.find((c) => c.branch.id === id).branch.name, cams: hits.filter((c) => c.branch.id === id) }))
   return (
     <div className="lv-pick" ref={wrap}>
@@ -173,7 +173,7 @@ function CameraPicker({ cams, value, onChange }) {
       {open && (
         <div className="lv-pop" role="listbox" aria-label="Cameras">
           <label className="lv-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-            <input autoFocus placeholder="Search camera, area or branch" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+            <input autoFocus placeholder="Search camera or branch" value={q} onChange={(e) => setQ(e.target.value)} /></label>
           <div className="lv-pop-list">
             {!q && (
               <button role="option" aria-selected={!value} className={!value ? 'on' : ''} onClick={() => { onChange(null); setOpen(false) }}>
@@ -188,7 +188,7 @@ function CameraPicker({ cams, value, onChange }) {
                 {g.cams.map((c) => (
                   <button key={c.key} role="option" aria-selected={c.key === value} className={c.key === value ? 'on' : ''} onClick={() => { onChange(c.key); setOpen(false); setQ('') }}>
                     <span className="lv-cam-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3" /></svg></span>
-                    <span className="lv-cam-tx">{c.name}<em>{c.area}</em></span>
+                    <span className="lv-cam-tx">{c.name}</span>
                   </button>
                 ))}
               </div>
@@ -378,7 +378,6 @@ export default function Live() {
               <div className="lv-where">
                 <span><em>Branch</em><b>{camOf(current.cam)?.branch.name}</b></span>
                 <span><em>Camera</em><b>{camOf(current.cam)?.name}</b></span>
-                <span><em>Area</em><b>{camOf(current.cam)?.area}</b></span>
               </div>
               <dl className="lv-dl grid">
                 <div><dt>Event ID</dt><dd className="mono">{current.id}</dd></div>

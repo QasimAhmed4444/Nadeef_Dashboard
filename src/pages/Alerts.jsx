@@ -149,7 +149,6 @@ export default function Alerts() {
                 <div className="lv-where">
                   <span><em>Branch</em><b>{cam?.branch.name}</b></span>
                   <span><em>Camera</em><b>{cam?.name}</b></span>
-                  <span><em>Area</em><b>{cam?.area}</b></span>
                 </div>
                 <dl className="lv-dl grid">
                   <div><dt>Alert ID</dt><dd className="mono">{current.id}</dd></div>

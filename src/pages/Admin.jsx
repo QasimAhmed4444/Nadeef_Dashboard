@@ -122,7 +122,7 @@ export default function Admin() {
                     <span className={'ad-dot ' + (c.online ? 'on' : 'off')}>{c.online ? 'Online' : 'Offline'}</span>
                   </div>
                   <div className="ad-cam-body">
-                    <span><b>{c.name}</b><em>{c.area}</em></span>
+                    <span><b>{c.name}</b></span>
                     <div className="ad-cam-acts">
                       <label className="ad-switch" title={c.online ? 'Turn off' : 'Turn on'}>
                         <input type="checkbox" checked={c.online} onChange={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.map((x) => (x.id === c.id ? { ...x, online: !x.online } : x)) })); toast(`${c.name} ${c.online ? 'turned off' : 'turned on'}`) }} aria-label={`${c.name} on or off`} />
@@ -169,7 +169,6 @@ export default function Admin() {
             {dialog === 'addBranch' && <label className="st-field"><span>City</span><select className="st-select" value={form.city} onChange={set('city')}>{sites.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
             {(dialog === 'addCam' || dialog === 'editCam') && <>
               <label className="st-field"><span>Camera name</span><input required autoFocus value={form.name} onChange={set('name')} /></label>
-              <label className="st-field"><span>Kitchen area</span><select className="st-select" value={form.area} onChange={set('area')}>{AREAS.map((a) => <option key={a}>{a}</option>)}</select></label>
             </>}
             {dialog === 'admin' && <>
               <label className="st-field"><span>Full name</span><input required autoFocus value={form.name} onChange={set('name')} /></label>
