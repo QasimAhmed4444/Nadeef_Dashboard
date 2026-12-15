@@ -1073,3 +1073,5 @@ p { margin: 0; }
 .up-bar > div { height: 8px; border-radius: 8px; background: #EEF2F8; overflow: hidden; } .up-bar i { display: block; height: 100%; background: #13325F; transition: width .12s; }
 .up-bar span { font-size: 12.5px; color: #475467; }
 .ad-cam-body em { font-style: normal; font-size: 11.5px; color: #667085; }
+.ad-cam-body b { white-space: nowrap; }
+.ad-cam-body { gap: 8px; }
