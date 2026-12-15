@@ -40,7 +40,6 @@ export default function Layout() {
           {menu && (
             <div className="pf-menu" role="menu">
               <button role="menuitem" onClick={() => { setMenu(false); nav('/settings?tab=profile') }}><Icon name="user" size={16} />My profile</button>
-              <button role="menuitem" onClick={() => { setMenu(false); nav('/settings') }}><Icon name="settings" size={16} />Settings</button>
               <button role="menuitem" className="out" onClick={() => { setMenu(false); logout(); nav('/login') }}><Icon name="logout" size={16} />Log out</button>
             </div>
           )}
