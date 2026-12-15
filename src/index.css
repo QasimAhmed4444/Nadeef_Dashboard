@@ -940,7 +940,7 @@ p { margin: 0; }
 .lv-where span { display: flex; flex-direction: column; background: #F5F8FC; border: 1px solid #E3EAF4; border-radius: 8px; padding: 6px 8px; min-width: 0; }
 .lv-where em { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #667085; font-weight: 600; }
 .lv-where b { font-size: 12.5px; font-weight: 700; color: #13325F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (min-width: 1101px) { .lv-side { min-height: 560px; } }
+@media (min-width: 1101px) { .lv-side { min-height: 100%; } }
 .lv-side .lv-detail { overflow-y: auto; scrollbar-width: thin; }
 .lv-clip { max-height: 190px; aspect-ratio: auto; height: 170px; }
 .ad-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -1022,3 +1022,8 @@ p { margin: 0; }
 .lux-kpi-value { font-size: 24px; font-weight: 700; }
 .lux-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .lux-scope { font-size: 11.5px; color: #667085; background: #F2F4F7; padding: 2px 8px; border-radius: 999px; }
+/* side panel matches the big video height; details stay compact */
+.lv-side .lv-detail { gap: 7px; }
+.lv-side .lv-clip { height: 130px; }
+.lv-side .lv-where span { padding: 4px 8px; }
+.lv-side .lv-detail .lv-detail-actions > * { height: 32px; }
