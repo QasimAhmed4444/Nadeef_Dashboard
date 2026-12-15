@@ -383,7 +383,6 @@ export default function Live() {
                 <div><dt>Event ID</dt><dd className="mono">{current.id}</dd></div>
                 <div><dt>Detected</dt><dd>{clock(new Date(current.t))} · {ago(current.t, now)}</dd></div>
               </dl>
-              <input className="lv-note" placeholder="Add a note…" value={current.note} onChange={(e) => update(current.id, { note: e.target.value })} />
               <div className="lv-detail-actions">
                 <button onClick={() => setSide('events')}>‹ Events</button>
                 <Link to="/videos/v1?t=21">Watch clip</Link>
