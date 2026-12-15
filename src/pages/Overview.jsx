@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore, fmt } from '../data/store.jsx'
 import { LABELS, PROBLEM_TYPES } from '../data/seed.js'
@@ -86,6 +86,8 @@ export default function Overview() {
   const [camera, setCamera] = useState('all')
   const [metric, setMetric] = useState('overall')
   const [tab, setTab] = useState('alerts')
+  const [aPage, setAPage] = useState(0)
+  useEffect(() => { setAPage(0) }, [city, branch, camera, period])
   const [alerts, setAlerts] = useState(SEED_ALERTS)
 
   const p = PERIODS.find((x) => x.id === period)
@@ -112,6 +114,9 @@ export default function Overview() {
 
   const inScope = (a) => (city === 'all' || a.city === city) && (branch === 'all' || a.branch === branch) && (camera === 'all' || a.camera === camera)
   const openAlerts = alerts.filter((a) => inScope(a) && !a.acked)
+  const PER = 6
+  const pageCount = Math.max(1, Math.ceil(openAlerts.length / PER))
+  const curPage = Math.min(aPage, pageCount - 1)
 
   const pickCity = (v) => { setCity(v); setBranch('all'); setCamera('all') }
   const pickBranch = (v) => { setBranch(v); setCamera('all'); if (v !== 'all') setCity(BRANCHES.find((b) => b.id === v).city) }
@@ -225,10 +230,11 @@ export default function Overview() {
         </div>
         <div className="lux-table-wrap">
           {tab === 'alerts' ? (
+            <>
             <table className="lux-table">
               <thead><tr><th style={{ width: '14%' }}>When</th><th style={{ width: '22%' }}>Problem</th><th style={{ width: '24%' }}>Branch</th><th style={{ width: '12%' }}>Camera</th><th style={{ width: '8%' }}>Person</th><th style={{ width: '20%' }}></th></tr></thead>
               <tbody>
-                {openAlerts.slice(0, 6).map((a) => {
+                {openAlerts.slice(curPage * PER, curPage * PER + PER).map((a) => {
                   const b = BRANCHES.find((x) => x.id === a.branch)
                   return (
                     <tr key={a.id}>
@@ -247,6 +253,19 @@ export default function Overview() {
                 {openAlerts.length === 0 && <tr><td colSpan={6} className="lux-muted" style={{ textAlign: 'center', padding: 24 }}>No open alerts for this selection.</td></tr>}
               </tbody>
             </table>
+            {pageCount > 1 && (
+              <div className="lux-pager">
+                <span>Showing {curPage * PER + 1}–{Math.min(openAlerts.length, curPage * PER + PER)} of {openAlerts.length}</span>
+                <div className="lux-pages">
+                  <button aria-label="Previous page" disabled={curPage === 0} onClick={() => setAPage(curPage - 1)}>‹</button>
+                  {Array.from({ length: pageCount }, (_, i) => (
+                    <button key={i} className={i === curPage ? 'on' : ''} aria-current={i === curPage ? 'page' : undefined} onClick={() => setAPage(i)}>{i + 1}</button>
+                  ))}
+                  <button aria-label="Next page" disabled={curPage >= pageCount - 1} onClick={() => setAPage(curPage + 1)}>›</button>
+                </div>
+              </div>
+            )}
+            </>
           ) : (
             <table className="lux-table">
               <thead><tr><th style={{ width: '30%' }}>AI was unsure of</th><th style={{ width: '14%' }}>Sure</th><th style={{ width: '14%' }}>Person</th><th style={{ width: '14%' }}>Moment</th><th style={{ width: '28%' }}></th></tr></thead>
