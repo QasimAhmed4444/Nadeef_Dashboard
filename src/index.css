@@ -1035,3 +1035,11 @@ p { margin: 0; }
 .lux-pages button.on { background: #13325F; border-color: #13325F; color: #fff; }
 .lux-pages button:disabled { opacity: .4; cursor: default; }
 .lux-pages button.on, .lux-pages button.on:hover { color: #fff !important; background: #13325F !important; }
+
+/* filters everywhere: label bold, chosen value regular */
+.lux-sel > span, .lv-pick-btn > span { font-weight: 700 !important; color: #14213D !important; }
+.lux-sel select, .lv-pick-btn > b { font-weight: 400 !important; color: #344054 !important; }
+.lux-sel select:disabled { font-weight: 400 !important; color: #98A2B3 !important; }
+.lux-sel.date select { font-weight: 400 !important; }
+.stack-field { font-weight: 700; color: #14213D; }
+.stack-field select, .stack-field input { font-weight: 400; }
