@@ -1165,3 +1165,33 @@ p { margin: 0; }
 .us-sessions button:hover { border-color: #FDA29B; color: #B42318; }
 @media (max-width: 640px) { .us-log li { grid-template-columns: 30px minmax(0, 1fr) 46px; } .us-log .us-kind { display: none; } }
 .modal-back { z-index: 80 !important; }
+
+/* ================= Responsive shell: sidebar on desktop, top bar + slide-in menu below 1024px ================= */
+.app { flex-wrap: nowrap !important; }
+.main { flex: 1 1 0 !important; min-width: 0; }
+.topbar, .nav-shade, .nav-close { display: none; }
+@media (max-width: 1023px) {
+  .app { flex-direction: column; }
+  .topbar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 50; height: 58px; padding: 0 14px; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); border-bottom: 1px solid #EEF0F3; }
+  .tb-menu { width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E4E7EC; background: #fff; color: #14213D; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .tb-logo { flex: 1; display: flex; align-items: center; }
+  .tb-logo img { height: 30px; width: auto; display: block; }
+  .sidebar { position: fixed !important; top: 0; left: 0; bottom: 0; height: 100vh !important; width: 272px !important; max-width: 86vw !important; flex: none !important; z-index: 70; transform: translateX(-105%); transition: transform .22s ease; border-right: 1px solid #EEF0F3 !important; border-bottom: 0 !important; box-shadow: 12px 0 32px rgba(16,24,40,.16); overflow-y: auto; }
+  .drawer-open .sidebar { transform: none; }
+  .nav-shade { display: block; position: fixed; inset: 0; z-index: 65; background: rgba(16,24,40,.32); animation: usFade .15s ease-out; }
+  .nav-close { display: inline-flex; position: absolute; right: 12px; top: 14px; width: 34px; height: 34px; border-radius: 8px; border: 0; background: #F2F4F7; color: #344054; align-items: center; justify-content: center; cursor: pointer; }
+  .sidebar .brand-logo { width: 170px; }
+  .main { padding: 18px 16px 40px !important; }
+}
+@media (max-width: 640px) {
+  .lux-head h1, .vd-head h1 { font-size: 26px; }
+  .vd-head { align-items: flex-start; }
+  .pl-head { align-items: flex-start; }
+  .pl-title { flex-basis: 100%; order: 3; }
+  .pl-title h1 { white-space: normal; overflow-wrap: anywhere; font-size: 18px; }
+  .pl-head .btn { margin-left: auto; }
+  .lv-filters, .al-filters, .rc-filters, .lux-filters, .us-filters { gap: 6px; }
+  .lux-sel { height: 38px; padding: 0 10px; }
+  .lux-sel select { max-width: 130px; }
+  .photo { max-height: 260px; object-fit: cover; }
+}
