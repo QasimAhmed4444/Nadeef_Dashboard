@@ -230,7 +230,7 @@ export default function Admin() {
                     <span className={'ad-dot ' + (c.online ? 'on' : 'off')}>{c.online ? 'Online' : 'Offline'}</span>
                   </div>
                   <div className="ad-cam-body">
-                    <span><b>{c.name}</b><em>{videos.filter((v) => v.branch === sel.name && v.camera === c.name).length} videos</em></span>
+                    <span><b>{c.name}</b></span>
                     <div className="ad-cam-acts">
                       <label className="ad-switch" title={c.online ? 'Turn off' : 'Turn on'}>
                         <input type="checkbox" checked={c.online} onChange={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.map((x) => (x.id === c.id ? { ...x, online: !x.online } : x)) })); toast(`${c.name} ${c.online ? 'turned off' : 'turned on'}`) }} aria-label={`${c.name} on or off`} />
