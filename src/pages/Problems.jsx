@@ -59,7 +59,7 @@ export default function Problems() {
       <section className="card flush">
         <div className="tbl-wrap">
           <table className="tbl" style={{ minWidth: 920 }}>
-            <thead><tr><th style={{ width: '11%' }}>Moment</th><th style={{ width: '19%' }}>Problem</th><th style={{ width: '7%' }}>Person</th><th style={{ width: '27%' }}>Video</th><th style={{ width: '8%' }}>Held for</th><th style={{ width: '7%' }}>Sure</th><th style={{ width: '13%' }}>Status</th><th style={{ width: '8%' }}></th></tr></thead>
+            <thead><tr><th style={{ width: '11%' }}>Moment</th><th style={{ width: '19%' }}>Problem</th><th style={{ width: '7%' }}>Person</th><th style={{ width: '27%' }}>Video</th><th style={{ width: '8%' }}>Held for</th><th style={{ width: '7%' }}>Sure</th><th style={{ width: '13%' }}>Status</th><th style={{ width: '8%', textAlign: 'right' }}>Action</th></tr></thead>
             <tbody>
               {shown.length === 0 && <tr><td colSpan={8} className="muted" style={{ textAlign: 'center', padding: 32 }}>No problems match these filters.</td></tr>}
               {shown.map((p) => {

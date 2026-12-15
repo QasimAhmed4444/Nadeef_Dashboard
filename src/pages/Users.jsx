@@ -156,7 +156,7 @@ export default function Users() {
           </div>
           <div className="tbl-wrap">
             <table className="st-table us-table">
-              <thead><tr><th style={{ width: '27%' }}>User</th><th style={{ width: '13%' }}>Role</th><th style={{ width: '24%' }}>Access</th><th style={{ width: '10%' }}>Status</th><th style={{ width: '14%' }}>Last active</th><th style={{ width: '12%' }}></th></tr></thead>
+              <thead><tr><th style={{ width: '27%' }}>User</th><th style={{ width: '13%' }}>Role</th><th style={{ width: '24%' }}>Access</th><th style={{ width: '10%' }}>Status</th><th style={{ width: '14%' }}>Last active</th><th style={{ width: '12%', textAlign: 'right' }}>Action</th></tr></thead>
               <tbody>
                 {shown.map((u) => (
                   <tr key={u.id} className={(u.status === 'Disabled' ? 'off ' : '') + (openId === u.id ? 'sel' : '')} onClick={() => setOpenId(u.id)}>

@@ -232,7 +232,7 @@ export default function Overview() {
           {tab === 'alerts' ? (
             <>
             <table className="lux-table">
-              <thead><tr><th style={{ width: '14%' }}>When</th><th style={{ width: '22%' }}>Problem</th><th style={{ width: '24%' }}>Branch</th><th style={{ width: '12%' }}>Camera</th><th style={{ width: '8%' }}>Person</th><th style={{ width: '20%' }}></th></tr></thead>
+              <thead><tr><th style={{ width: '14%' }}>When</th><th style={{ width: '22%' }}>Problem</th><th style={{ width: '24%' }}>Branch</th><th style={{ width: '12%' }}>Camera</th><th style={{ width: '8%' }}>Person</th><th style={{ width: '20%', textAlign: 'right' }}>Action</th></tr></thead>
               <tbody>
                 {openAlerts.slice(curPage * PER, curPage * PER + PER).map((a) => {
                   const b = BRANCHES.find((x) => x.id === a.branch)
