@@ -1,8 +1,115 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useStore } from '../data/store.jsx'
 import { Icon, Modal } from '../components/ui.jsx'
 import Avatar from '../components/Avatar.jsx'
 import { IMG, VIEWS, VIEW_ORDER } from '../data/kitchen.js'
+
+// What a camera video upload accepts.
+const RULES = { types: ['mp4', 'mov', 'avi', 'mkv'], maxMB: 500, minSec: 10, maxSec: 600, minH: 720 }
+const fmtLen = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`
+const fmtSize = (b) => (b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : (b / 1048576).toFixed(1) + ' MB')
+
+function CamUpload({ cam, branch, onClose }) {
+  const { addVideo, toast } = useStore()
+  const input = useRef(null)
+  const [file, setFile] = useState(null)
+  const [meta, setMeta] = useState(null)
+  const [over, setOver] = useState(false)
+  const [pct, setPct] = useState(null)
+  const [done, setDone] = useState(false)
+
+  const pick = (f) => {
+    if (!f) return
+    const ext = (f.name.split('.').pop() || '').toLowerCase()
+    const url = URL.createObjectURL(f)
+    setFile({ f, ext, url }); setMeta(null); setPct(null); setDone(false)
+    const v = document.createElement('video')
+    v.preload = 'metadata'; v.muted = true
+    v.onloadedmetadata = () => setMeta({ dur: v.duration, w: v.videoWidth, h: v.videoHeight, ok: true })
+    v.onerror = () => setMeta({ ok: false })
+    v.src = url
+  }
+  const checks = file ? [
+    ['Format', file.ext.toUpperCase(), RULES.types.includes(file.ext), 'Use MP4, MOV, AVI or MKV'],
+    ['Size', fmtSize(file.f.size), file.f.size <= RULES.maxMB * 1048576, `Max ${RULES.maxMB} MB`],
+    ['Length', meta?.ok ? fmtLen(meta.dur) : meta ? 'Unknown' : '…', meta?.ok ? meta.dur >= RULES.minSec && meta.dur <= RULES.maxSec : meta ? null : undefined, '10 sec to 10 min'],
+    ['Quality', meta?.ok && meta.h ? `${meta.w}×${meta.h}` : meta ? 'Unknown' : '…', meta?.ok && meta.h ? (meta.h >= RULES.minH ? true : 'warn') : meta ? null : undefined, '720p or better is best'],
+  ] : []
+  const blocked = checks.some(([, , ok]) => ok === false)
+  const ready = file && meta && !blocked
+
+  useEffect(() => {
+    if (pct == null || pct >= 100) return
+    const t = setTimeout(() => setPct((p) => Math.min(100, p + 7 + Math.random() * 9)), 120)
+    return () => clearTimeout(t)
+  }, [pct])
+  useEffect(() => {
+    if (pct !== 100 || done) return
+    addVideo({ name: file.f.name, camera: cam.name, branch: branch.name, uploaded: 'Just now', daysAgo: 0, length: meta?.ok ? fmtLen(meta.dur) : '0:30', status: 'processing', progress: 0, view: 'cooking', src: file.url })
+    setDone(true); toast(`Uploaded to ${branch.name} · ${cam.name}`)
+  }, [pct, done])
+
+  return (
+    <Modal title={`Upload video · ${cam.name}`} onClose={onClose}>
+      <div className="up">
+        <p className="up-where">{branch.name} · {branch.cityName}</p>
+        <input ref={input} type="file" hidden accept=".mp4,.mov,.avi,.mkv,video/mp4,video/quicktime,video/x-msvideo,video/x-matroska" onChange={(e) => pick(e.target.files?.[0])} />
+        {!file && (
+          <button type="button" className={'up-drop' + (over ? ' over' : '')} onClick={() => input.current.click()}
+            onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+            onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0]) }}>
+            <Icon name="upload" size={28} />
+            <b>Drop a video here or click to choose</b>
+            <span>From the camera recorder or a phone</span>
+          </button>
+        )}
+        {!file && (
+          <div className="up-rules">
+            <div><em>Format</em><b>MP4, MOV, AVI, MKV</b></div>
+            <div><em>Max size</em><b>500 MB</b></div>
+            <div><em>Length</em><b>10 sec – 10 min</b></div>
+            <div><em>Quality</em><b>720p or better</b></div>
+          </div>
+        )}
+        {file && (
+          <>
+            <div className="up-file">
+              <video src={file.url} muted preload="metadata" />
+              <span><b title={file.f.name}>{file.f.name}</b><em>{fmtSize(file.f.size)}{meta?.ok ? ' · ' + fmtLen(meta.dur) : ''}</em></span>
+              {pct == null && <button type="button" className="btn sm" onClick={() => { setFile(null); setMeta(null) }}>Change</button>}
+            </div>
+            <ul className="up-checks">
+              {checks.map(([l, v, ok, hint]) => (
+                <li key={l} className={ok === true ? 'ok' : ok === 'warn' ? 'warn' : ok === false ? 'bad' : ''}>
+                  <i>{ok === true ? '✓' : ok === 'warn' ? '!' : ok === false ? '✕' : '…'}</i>
+                  <span>{l}</span><b>{v}</b>
+                  {ok !== true && ok !== undefined && <em>{hint}</em>}
+                </li>
+              ))}
+            </ul>
+            {pct != null && (
+              <div className="up-bar"><div><i style={{ width: pct + '%' }} /></div><span>{done ? 'Uploaded. The AI is checking it now.' : `Uploading… ${Math.round(pct)}%`}</span></div>
+            )}
+          </>
+        )}
+        <div className="actions">
+          {done ? (
+            <>
+              <button type="button" className="btn" onClick={onClose}>Close</button>
+              <Link className="btn primary" to="/videos?tab=recordings" onClick={onClose}>See in Recordings</Link>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn" onClick={onClose}>Cancel</button>
+              <button type="button" className="btn primary" disabled={!ready || pct != null} onClick={() => setPct(0)}>{blocked ? 'Fix the file first' : 'Upload video'}</button>
+            </>
+          )}
+        </div>
+      </div>
+    </Modal>
+  )
+}
 
 const AREAS = ['Prep line', 'Cold prep', 'Cooking line', 'Front prep', 'Grill station', 'Pass counter', 'Wash area', 'Store room']
 
@@ -18,7 +125,8 @@ function CamThumb({ index, off }) {
 }
 
 export default function Admin() {
-  const { sites, setSites, managers, admins, setAdmins, profile, toast } = useStore()
+  const { sites, setSites, managers, admins, setAdmins, profile, toast, videos } = useStore()
+  const [upCam, setUpCam] = useState(null)
   const [cityF, setCityF] = useState('all')
   const [q, setQ] = useState('')
   const [selId, setSelId] = useState(sites[0]?.branches[0]?.id)
@@ -122,12 +230,13 @@ export default function Admin() {
                     <span className={'ad-dot ' + (c.online ? 'on' : 'off')}>{c.online ? 'Online' : 'Offline'}</span>
                   </div>
                   <div className="ad-cam-body">
-                    <span><b>{c.name}</b></span>
+                    <span><b>{c.name}</b><em>{videos.filter((v) => v.branch === sel.name && v.camera === c.name).length} videos</em></span>
                     <div className="ad-cam-acts">
                       <label className="ad-switch" title={c.online ? 'Turn off' : 'Turn on'}>
                         <input type="checkbox" checked={c.online} onChange={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.map((x) => (x.id === c.id ? { ...x, online: !x.online } : x)) })); toast(`${c.name} ${c.online ? 'turned off' : 'turned on'}`) }} aria-label={`${c.name} on or off`} />
                         <span />
                       </label>
+                      <button aria-label={`Upload video to ${c.name}`} title="Upload video" onClick={() => setUpCam(c)}><Icon name="upload" size={14} /></button>
                       <button aria-label={`Edit ${c.name}`} title="Edit" onClick={() => open('editCam', { ...c })}><Icon name="edit" size={14} /></button>
                       <button aria-label={`Remove ${c.name}`} title="Remove" onClick={() => { editBranch(sel.id, (b) => ({ ...b, cameras: b.cameras.filter((x) => x.id !== c.id) })); toast(`${c.name} removed`) }}><Icon name="trash" size={14} /></button>
                     </div>
@@ -178,6 +287,7 @@ export default function Admin() {
           </form>
         </Modal>
       )}
+      {upCam && sel && <CamUpload cam={upCam} branch={sel} onClose={() => setUpCam(null)} />}
       {dialog === 'delBranch' && sel && (
         <Modal title={`Delete ${sel.name}?`} onClose={close}
           actions={<><button className="btn" onClick={close}>Cancel</button><button className="btn primary st-danger" onClick={() => { setSites((ss) => ss.map((c) => ({ ...c, branches: c.branches.filter((b) => b.id !== sel.id) }))); setSelId(null); toast(`${sel.name} deleted`); close() }}>Delete branch</button></>}>
