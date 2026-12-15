@@ -221,10 +221,7 @@ export default function Overview() {
       <section className="lux-card">
         <div className="lux-card-head">
           <h2><Ico d={ICONS.list} size={18} />Needs your attention</h2>
-          <div className="lux-pills">
-            <button className={tab === 'alerts' ? 'on' : ''} onClick={() => setTab('alerts')}>Alerts · {openAlerts.length}</button>
-            <button className={tab === 'review' ? 'on' : ''} onClick={() => setTab('review')}>Review · {review.length}</button>
-          </div>
+          <span className="lux-scope">{openAlerts.length} open alerts</span>
         </div>
         <div className="lux-table-wrap">
           {tab === 'alerts' ? (
